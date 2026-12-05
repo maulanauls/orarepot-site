@@ -207,3 +207,57 @@ impl IntoResponse for AppError {
 pub fn health() -> Json<serde_json::Value> {
     Json(serde_json::json!({ "ok": true, "service": env!("CARGO_PKG_NAME") }))
 }
+
+/// Midtrans credentials selected by `ENV_SET_LIVE`.
+/// `true` uses `MIDTRANS_SERVER_LIVE_URL` and `MIDTRANS_SERVER_LIVE_KEY`.
+/// `false` uses the sandbox pair. `MIDTRANS_URL` and `MIDTRANS_SERVER_KEY` are only a fallback.
+#[derive(Clone, Debug)]
+pub struct MidtransEnv {
+    pub live: bool,
+    pub url: String,
+    pub key: String,
+}
+
+pub fn midtrans_from_env() -> MidtransEnv {
+    let live = env_flag("ENV_SET_LIVE");
+    let (url_name, key_name) = if live {
+        ("MIDTRANS_SERVER_LIVE_URL", "MIDTRANS_SERVER_LIVE_KEY")
+    } else {
+        ("MIDTRANS_SERVER_SANDBOX_URL", "MIDTRANS_SERVER_SANDBOX_KEY")
+    };
+    let mut url = env_trim(url_name);
+    let mut key = env_trim(key_name);
+    if url.is_empty() {
+        url = env_trim("MIDTRANS_URL");
+    }
+    if key.is_empty() {
+        key = env_trim("MIDTRANS_SERVER_KEY");
+    }
+    if url.is_empty() {
+        url = if live {
+            "https://api.midtrans.com".into()
+        } else {
+            "https://api.sandbox.midtrans.com".into()
+        };
+    }
+    MidtransEnv { live, url, key }
+}
+
+fn env_flag(name: &str) -> bool {
+    matches!(
+        std::env::var(name)
+            .unwrap_or_default()
+            .trim()
+            .to_ascii_lowercase()
+            .as_str(),
+        "1" | "true" | "yes"
+    )
+}
+
+fn env_trim(name: &str) -> String {
+    std::env::var(name)
+        .unwrap_or_default()
+        .trim()
+        .trim_end_matches('/')
+        .to_string()
+}

@@ -102,7 +102,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let pool = PgPool::connect(&db).await?;
     let pay = orders::PayConfig::from_env()?;
     if pay.midtrans_url.is_none() || pay.midtrans_key.is_none() {
-        tracing::warn!("MIDTRANS_URL or MIDTRANS_SERVER_KEY missing: QRIS payments are disabled");
+        tracing::warn!("Midtrans URL or server key missing for ENV_SET_LIVE: QRIS payments are disabled");
     }
     if pay.digiflazz_username.is_none() || pay.digiflazz_key.is_none() {
         tracing::warn!("DIGIFLAZZ_USERNAME or DIGIFLAZZ_KEY missing: orders get no Digiflazz signature");

@@ -33,10 +33,16 @@ pub struct PayConfig {
 impl PayConfig {
     pub fn from_env() -> Result<Self, Box<dyn std::error::Error>> {
         let read = |name: &str| std::env::var(name).ok().map(|v| v.trim().to_string()).filter(|v| !v.is_empty());
+        let midtrans = orarepot_common::midtrans_from_env();
+        tracing::info!(
+            live = midtrans.live,
+            url = %midtrans.url,
+            "Midtrans mode selected from ENV_SET_LIVE"
+        );
         Ok(Self {
             jwt_secret: std::env::var("JWT_SECRET")?,
-            midtrans_url: read("MIDTRANS_URL"),
-            midtrans_key: read("MIDTRANS_SERVER_KEY"),
+            midtrans_url: Some(midtrans.url).filter(|v| !v.is_empty()),
+            midtrans_key: Some(midtrans.key).filter(|v| !v.is_empty()),
             digiflazz_username: read("DIGIFLAZZ_USERNAME"),
             digiflazz_key: read("DIGIFLAZZ_KEY"),
             paid_callback_url: read("PAID_CALLBACK_URL"),

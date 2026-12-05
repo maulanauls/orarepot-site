@@ -89,20 +89,20 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let bind: SocketAddr = std::env::var("BIND")
         .unwrap_or_else(|_| "0.0.0.0:8102".into())
         .parse()?;
-    let midtrans_production = matches!(
-        std::env::var("MIDTRANS_IS_PRODUCTION")
-            .unwrap_or_else(|_| "false".into())
-            .to_ascii_lowercase()
-            .as_str(),
-        "1" | "true" | "yes"
+    let midtrans = orarepot_common::midtrans_from_env();
+    tracing::info!(
+        live = midtrans.live,
+        url = %midtrans.url,
+        "Midtrans mode selected from ENV_SET_LIVE"
     );
+    let midtrans_production = midtrans.live;
     let state = AppState {
         pool,
         cfg: AppCfg::from_env(),
         http: reqwest::Client::builder()
             .timeout(std::time::Duration::from_secs(15))
             .build()?,
-        midtrans_server_key: std::env::var("MIDTRANS_SERVER_KEY").unwrap_or_default(),
+        midtrans_server_key: midtrans.key,
         midtrans_production,
         midtrans_notification_url: midtrans_notification_url(midtrans_production),
         public_app_url: std::env::var("PUBLIC_APP_URL")
