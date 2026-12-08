@@ -7,10 +7,30 @@ x-app-env: &app-env
   JWT_SECRET: ${JWT_SECRET}
   INTERNAL_KEY: ${INTERNAL_KEY}
 
+# Host has 8 GB. These caps stop one BE container from growing into the
+# whole machine. Rust services sit around 1–3 MB, Node around 20–40 MB,
+# the gateway around 250 MB. Caps are above that, and the sum is 2.0 GB.
+x-mem-rust: &mem-rust
+  mem_limit: 96m
+  memswap_limit: 96m
+
+x-mem-node: &mem-node
+  mem_limit: 160m
+  memswap_limit: 160m
+
+x-mem-node-busy: &mem-node-busy
+  mem_limit: 192m
+  memswap_limit: 192m
+
+x-mem-gateway: &mem-gateway
+  mem_limit: 512m
+  memswap_limit: 512m
+
 services:
   identity:
     image: ${DOCKER_HUB_USER}/orarepot-identity:${IMAGE_TAG}
     container_name: orarepot-identity
+    <<: *mem-rust
     restart: unless-stopped
     env_file: .env
     environment:
@@ -32,6 +52,7 @@ services:
   biller-identity:
     image: ${DOCKER_HUB_USER}/orarepot-biller-identity:${IMAGE_TAG}
     container_name: orarepot-biller-identity
+    <<: *mem-rust
     restart: unless-stopped
     env_file: .env
     environment:
@@ -56,6 +77,7 @@ services:
   biller:
     image: ${DOCKER_HUB_USER}/orarepot-biller:${IMAGE_TAG}
     container_name: orarepot-biller
+    <<: *mem-rust
     restart: unless-stopped
     env_file: .env
     environment:
@@ -74,6 +96,7 @@ services:
   billing:
     image: ${DOCKER_HUB_USER}/orarepot-billing:${IMAGE_TAG}
     container_name: orarepot-billing
+    <<: *mem-rust
     restart: unless-stopped
     env_file: .env
     environment:
@@ -95,6 +118,7 @@ services:
   otp:
     image: ${DOCKER_HUB_USER}/orarepot-otp:${IMAGE_TAG}
     container_name: orarepot-otp
+    <<: *mem-rust
     restart: unless-stopped
     env_file: .env
     environment:
@@ -123,12 +147,14 @@ services:
   members:
     image: ${DOCKER_HUB_USER}/orarepot-node:${IMAGE_TAG}
     container_name: orarepot-members
+    <<: *mem-node
     restart: unless-stopped
     command: ["node", "dist/members/main.js"]
     env_file: .env
     environment:
       <<: *app-env
       SERVICE_NAME: orarepot-members
+      NODE_OPTIONS: --max-old-space-size=96
       DATABASE_URL: ${DATABASE_URL_MEMBERS}
       PORT: 8201
       PUBLIC_APP_URL: ${PUBLIC_APP_URL:-https://orarepot.com}
@@ -142,12 +168,14 @@ services:
   merchant:
     image: ${DOCKER_HUB_USER}/orarepot-node:${IMAGE_TAG}
     container_name: orarepot-merchant
+    <<: *mem-node
     restart: unless-stopped
     command: ["node", "dist/merchant/main.js"]
     env_file: .env
     environment:
       <<: *app-env
       SERVICE_NAME: orarepot-merchant
+      NODE_OPTIONS: --max-old-space-size=96
       DATABASE_URL: ${DATABASE_URL_MERCHANT}
       PORT: 8202
     ports: ["8202:8202"]
@@ -156,12 +184,14 @@ services:
   templates:
     image: ${DOCKER_HUB_USER}/orarepot-node:${IMAGE_TAG}
     container_name: orarepot-templates
+    <<: *mem-node
     restart: unless-stopped
     command: ["node", "dist/templates/main.js"]
     env_file: .env
     environment:
       <<: *app-env
       SERVICE_NAME: orarepot-templates
+      NODE_OPTIONS: --max-old-space-size=96
       DATABASE_URL: ${DATABASE_URL_TEMPLATES}
       PORT: 8203
     ports: ["8203:8203"]
@@ -170,12 +200,14 @@ services:
   developer:
     image: ${DOCKER_HUB_USER}/orarepot-node:${IMAGE_TAG}
     container_name: orarepot-developer
+    <<: *mem-node-busy
     restart: unless-stopped
     command: ["node", "dist/developer/main.js"]
     env_file: .env
     environment:
       <<: *app-env
       SERVICE_NAME: orarepot-developer
+      NODE_OPTIONS: --max-old-space-size=128
       DATABASE_URL: ${DATABASE_URL_DEVELOPER}
       OTP_URL: http://otp:8103
       TEMPLATES_URL: http://templates:8203
@@ -193,12 +225,14 @@ services:
   reporting:
     image: ${DOCKER_HUB_USER}/orarepot-node:${IMAGE_TAG}
     container_name: orarepot-reporting
+    <<: *mem-node-busy
     restart: unless-stopped
     command: ["node", "dist/reporting/main.js"]
     env_file: .env
     environment:
       <<: *app-env
       SERVICE_NAME: orarepot-reporting
+      NODE_OPTIONS: --max-old-space-size=128
       DATABASE_URL: ${DATABASE_URL_WAREHOUSE}
       KAFKA_BROKERS: ${KAFKA_BROKERS}
       KAFKA_USERNAME: ${KAFKA_USERNAME:-}
@@ -212,6 +246,7 @@ services:
   relay:
     image: ${DOCKER_HUB_USER}/orarepot-node:${IMAGE_TAG}
     container_name: orarepot-relay
+    <<: *mem-node
     restart: unless-stopped
     command: ["node", "dist/relay/main.js"]
     env_file: .env
@@ -225,15 +260,18 @@ services:
       KAFKA_PASSWORD: ${KAFKA_PASSWORD:-}
       KAFKA_SASL_MECHANISM: ${KAFKA_SASL_MECHANISM:-plain}
       KAFKA_SSL: ${KAFKA_SSL:-false}
+      NODE_OPTIONS: --max-old-space-size=96
     networks: [app-network]
 
   gateway:
     image: ${DOCKER_HUB_USER}/orarepot-gateway:${IMAGE_TAG}
     container_name: orarepot-gateway
+    <<: *mem-gateway
     restart: unless-stopped
     env_file: .env
     environment:
       JWT_SECRET: ${JWT_SECRET}
+      JAVA_TOOL_OPTIONS: -XX:+UseContainerSupport -XX:MaxRAMPercentage=60 -XX:+ExitOnOutOfMemoryError
       SPRING_DATA_REDIS_HOST: ${REDIS_HOST}
       SPRING_DATA_REDIS_PORT: ${REDIS_PORT}
       SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD}
