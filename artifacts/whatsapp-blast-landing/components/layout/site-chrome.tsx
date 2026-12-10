@@ -14,7 +14,8 @@ function isAppShell(pathname: string) {
     pathname.startsWith('/register') ||
     pathname.startsWith('/forgot-password') ||
     pathname.startsWith('/invite') ||
-    pathname.startsWith('/demo')
+    pathname.startsWith('/demo') ||
+    pathname.startsWith('/order')
   );
 }
 

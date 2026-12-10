@@ -1,4 +1,5 @@
 import { DOCS_BASE_URL } from '@/lib/hosts';
+import { KASIR_APP_URL } from '@/lib/kasir-app';
 
 /** Map menu path / heading → i18n key under `menu.*` */
 export const MENU_I18N: Record<string, string> = {
@@ -14,6 +15,18 @@ export const MENU_I18N: Record<string, string> = {
   '/dashboard/otp/templates': 'menu.otpTemplates',
   '/dashboard/otp/settings': 'menu.otpSettings',
   '/dashboard/otp/verifikasi': 'menu.otpVerify',
+  Kasir: 'menu.kasirHeading',
+  [`${KASIR_APP_URL}/dashboard/pos`]: 'menu.posOverview',
+  [`${KASIR_APP_URL}/dashboard/pos/kasir`]: 'menu.posCashier',
+  [`${KASIR_APP_URL}/dashboard/pos/pesanan`]: 'menu.posOrders',
+  [`${KASIR_APP_URL}/dashboard/pos/menu`]: 'menu.posMenu',
+  [`${KASIR_APP_URL}/dashboard/pos/kategori`]: 'menu.posCategories',
+  [`${KASIR_APP_URL}/dashboard/pos/stok`]: 'menu.posStock',
+  [`${KASIR_APP_URL}/dashboard/pos/promo`]: 'menu.posPromo',
+  [`${KASIR_APP_URL}/dashboard/pos/meja`]: 'menu.posTables',
+  [`${KASIR_APP_URL}/dashboard/pos/pembayaran`]: 'menu.posPayments',
+  [`${KASIR_APP_URL}/dashboard/pos/laporan`]: 'menu.posReport',
+  [`${KASIR_APP_URL}/dashboard/pos/outlet`]: 'menu.posOutlet',
   Account: 'menu.accountHeading',
   '/dashboard/members': 'menu.members',
   '/dashboard/billing': 'menu.billing',

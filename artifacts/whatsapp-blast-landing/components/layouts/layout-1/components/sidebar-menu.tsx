@@ -20,6 +20,7 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useT } from '@/components/i18n/locale-provider';
 import { MENU_I18N } from '@/lib/i18n/menu-keys';
+import { KASIR_APP_URL } from '@/lib/kasir-app';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 
@@ -119,8 +120,8 @@ export function SidebarMenu() {
           {item.path?.startsWith('http') ? (
             <a
               href={item.path}
-              target="_blank"
-              rel="noreferrer"
+              target={item.path.startsWith(KASIR_APP_URL) ? undefined : '_blank'}
+              rel={item.path.startsWith(KASIR_APP_URL) ? undefined : 'noreferrer'}
               className="flex items-center grow gap-2.5"
             >
               {item.icon && <item.icon data-slot="accordion-menu-icon" />}

@@ -8,11 +8,14 @@ import {
   LayoutTemplate,
   Percent,
   Send,
+  ShieldCheck,
   ShieldX,
   Users,
+  UtensilsCrossed,
   Wallet,
 } from 'lucide-react';
 import { toAbsoluteUrl } from '@/lib/helpers';
+import { KASIR_APP_URL } from '@/lib/kasir-app';
 import { DashboardShell } from '@/components/dashboard/shell';
 import { OtpAreaChart } from '@/components/dashboard/otp-area-chart';
 import { useT } from '@/components/i18n/locale-provider';
@@ -127,6 +130,32 @@ export function DashboardHomePage() {
             </Link>
           </Button>
         </div>
+
+        <section className="grid gap-3">
+          <h3 className="m-0 text-sm font-medium text-muted-foreground">{t('dash.businesses')}</h3>
+          <div className="grid gap-3 md:grid-cols-2">
+            <Link
+              href="/dashboard/otp"
+              className="flex items-start gap-3 rounded-xl border border-border bg-card p-4 hover:bg-accent"
+            >
+              <ShieldCheck className="mt-0.5 size-5 text-primary" />
+              <span>
+                <span className="block font-medium">{t('dash.businessOtpTitle')}</span>
+                <span className="block text-sm text-muted-foreground">{t('dash.businessOtpBody')}</span>
+              </span>
+            </Link>
+            <a
+              href={`${KASIR_APP_URL}/dashboard/pos`}
+              className="flex items-start gap-3 rounded-xl border border-border bg-card p-4 hover:bg-accent"
+            >
+              <UtensilsCrossed className="mt-0.5 size-5 text-primary" />
+              <span>
+                <span className="block font-medium">{t('dash.businessPosTitle')}</span>
+                <span className="block text-sm text-muted-foreground">{t('dash.businessPosBody')}</span>
+              </span>
+            </a>
+          </div>
+        </section>
 
         <div className="grid lg:grid-cols-3 gap-y-5 lg:gap-7.5 items-stretch">
           <div className="lg:col-span-1">

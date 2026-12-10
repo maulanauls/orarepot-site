@@ -9,11 +9,12 @@ export function DashboardGate({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    if (!getToken()) {
-      router.replace('/sign-in');
+    if (getToken()) {
+      setReady(true);
       return;
     }
-    setReady(true);
+    setReady(false);
+    router.replace('/sign-in');
   }, [router]);
 
   if (!ready) return null;

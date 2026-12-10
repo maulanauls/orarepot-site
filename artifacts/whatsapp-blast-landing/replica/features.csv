@@ -1,0 +1,35 @@
+feature,area,priority,original,clone,notes
+Merchant overview with revenue and open orders,dashboard,must,yes,yes,S01 computed from local orders
+Switch the active outlet,dashboard,must,yes,yes,two sample outlets
+Take an order from a category grid,counter,must,yes,yes,S02
+Required item choices before add,counter,must,yes,yes,S02 dialog and S08
+Optional paid add-on,counter,should,yes,yes,extra milk on one drink
+Sold-out items cannot be added,menu,must,yes,yes,S04 toggle feeds S02 and S07
+Send a bill to the kitchen unpaid,counter,must,yes,yes,status masuk
+Mark a counter bill paid,counter,must,yes,yes,status selesai
+Service charge and restaurant tax on the bill,counter,must,yes,yes,tax after service; snapshot on the order
+Edit tax and service per outlet,settings,must,yes,yes,S06 rejects values outside 0-100
+Order list with status filter and search,orders,must,yes,yes,S03
+Advance or cancel an order,orders,must,yes,yes,one next step plus cancel
+Table board for open orders,tables,should,yes,yes,S05
+Add a menu item with an optional choice group,menu,should,yes,yes,new items only support one group and no price deltas
+Delete a menu item,menu,should,yes,partial,two-step button; no undo
+Guest category menu,guest,must,yes,yes,S07 phone column
+Guest search,guest,should,yes,yes,S07
+Guest cart notes and quantity,guest,must,yes,yes,S09
+Guest payment method and table,guest,must,yes,yes,generic methods only
+Guest receipt with pending or accepted copy,guest,must,yes,yes,S11
+Shared menu between counter and guest,guest,must,yes,yes,same browser storage
+Empty states for orders menu and cart,states,must,yes,yes,Menteng outlet starts empty
+Loading skeleton before browser storage,states,should,yes,yes,PosReady
+Sample data reset,settings,could,yes,yes,S06
+Staff roles and permissions,team,should,yes,no,left for a later backend pass
+Receipt printer and kitchen display,hardware,should,yes,no,skip hardware
+Card and wallet settlement,payments,must,yes,no,skip their payment network; labels only
+Offline counter,counter,could,yes,no,not in this prototype
+Inventory purchasing,stock,could,yes,partial,manual portion count on S14; no purchasing or suppliers
+Category list separate from menu items,menu,should,yes,yes,S12 add rename delete
+Daily sales report,reports,should,yes,yes,S13 today and all sample bills
+Promo list the cashier can switch on,promo,should,yes,partial,S15 list only; discount is not applied to the bill yet
+Payment methods the outlet can hide,payments,should,yes,yes,S16 generic labels; guest and cashier read the same list
+Their marketplace and licensed catalogue,content,could,yes,skip,not part of the product we can rebuild
