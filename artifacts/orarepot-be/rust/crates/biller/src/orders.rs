@@ -27,6 +27,7 @@ pub struct PayConfig {
     pub digiflazz_username: Option<String>,
     pub digiflazz_key: Option<String>,
     pub paid_callback_url: Option<String>,
+    pub midtrans_live: bool,
     pub http: reqwest::Client,
 }
 
@@ -46,6 +47,7 @@ impl PayConfig {
             digiflazz_username: read("DIGIFLAZZ_USERNAME"),
             digiflazz_key: read("DIGIFLAZZ_KEY"),
             paid_callback_url: read("PAID_CALLBACK_URL"),
+            midtrans_live: midtrans.live,
             http: reqwest::Client::builder().timeout(Duration::from_secs(20)).build()?,
         })
     }
@@ -1061,7 +1063,7 @@ async fn midtrans_charge(state: &AppState, code: &str, amount: i64) -> Result<Va
         (Some(url), Some(key)) => (url, key),
         _ => return Err(AppError::internal("QRIS belum dikonfigurasi")),
     };
-    let response = state
+    let mut request = state
         .pay
         .http
         .post(format!("{}/v2/charge", url.trim_end_matches('/')))
@@ -1070,7 +1072,13 @@ async fn midtrans_charge(state: &AppState, code: &str, amount: i64) -> Result<Va
             "payment_type": "qris",
             "transaction_details": { "order_id": code, "gross_amount": amount },
             "qris": { "acquirer": "gopay" }
-        }))
+        }));
+    if state.pay.midtrans_live {
+        if let Some(callback) = &state.pay.paid_callback_url {
+            request = request.header("X-Override-Notification", callback);
+        }
+    }
+    let response = request
         .send()
         .await
         .map_err(|err| AppError::internal(format!("QRIS gagal dibuat: {err}")))?;
