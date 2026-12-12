@@ -418,11 +418,28 @@ fn midtrans_expiry(charge: &Value) -> Option<DateTime<Utc>> {
     jakarta().from_local_datetime(&naive).single().map(|at| at.with_timezone(&Utc))
 }
 
+fn non_empty_sn(value: &Value) -> bool {
+    value
+        .get("sn")
+        .and_then(Value::as_str)
+        .is_some_and(|sn| !sn.trim().is_empty())
+}
+
 fn fulfilment_data(row: &OrderRow) -> Option<&Value> {
-    row.txn_payload
-        .as_ref()
-        .and_then(|v| v.get("data"))
-        .or_else(|| row.item_meta.as_ref().and_then(|v| v.get("data")))
+    let txn = row.txn_payload.as_ref();
+    let item = row.item_meta.as_ref();
+    // Digiflazz callbacks are stored as { body: { data: { sn } } }.
+    // The buyer response and billing item use { data: { sn } }.
+    let with_sn = [
+        txn.and_then(|v| v.get("body")).and_then(|v| v.get("data")),
+        txn.and_then(|v| v.get("data")),
+        item.and_then(|v| v.get("data")),
+    ];
+    if let Some(found) = with_sn.into_iter().flatten().find(|v| non_empty_sn(v)) {
+        return Some(found);
+    }
+    txn.and_then(|v| v.get("data"))
+        .or_else(|| item.and_then(|v| v.get("data")))
         .filter(|v| v.get("ref_id").is_some() || v.get("sn").is_some())
 }
 
