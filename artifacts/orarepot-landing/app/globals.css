@@ -3871,14 +3871,14 @@ a.auth-submit {
   50% { transform: scale(0.92); opacity: 0.72; }
 }
 
-/* Ora Repot POS marketing page — layout pattern of a cloud-POS homepage */
+/* Ora Repot POS marketing page */
 .mpos {
-  --mpos-blue: #1e4ed8;
-  --mpos-blue-deep: #1639b0;
-  --mpos-cyan: #00b4eb;
-  --mpos-ink: #1e2b32;
-  --mpos-paper: #f5f6fa;
-  background: #fff;
+  --mpos-ink: var(--ink);
+  --mpos-teal: var(--teal);
+  --mpos-lime: var(--lime);
+  --mpos-paper: var(--surface);
+  --mpos-deep: #050807;
+  background: var(--white);
   color: var(--mpos-ink);
   font-family: var(--font-poppins), 'Poppins', sans-serif;
   min-height: 100vh;
@@ -3891,14 +3891,16 @@ a.auth-submit {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: var(--mpos-blue);
-  color: #fff;
+  background: var(--mpos-deep);
+  color: var(--white);
+  border-bottom: 1px solid rgba(198, 232, 0, 0.12);
 }
 .mpos-header.is-overlay {
   position: absolute;
   left: 0;
   right: 0;
   background: transparent;
+  border-bottom: 0;
 }
 .mpos:has(.mpos-header.is-overlay) .mpos-hero {
   min-height: 100vh;
@@ -3931,7 +3933,7 @@ a.auth-submit {
 .mpos-nav a,
 .mpos-drop > button,
 .mpos-header-actions > a {
-  color: #fff;
+  color: var(--white);
   text-decoration: none;
   background: none;
   border: 0;
@@ -3955,7 +3957,7 @@ a.auth-submit {
   color: var(--mpos-ink);
   border-radius: 14px;
   padding: 8px;
-  box-shadow: 0 18px 40px rgba(15, 35, 80, 0.18);
+  box-shadow: 0 18px 40px rgba(5, 16, 14, 0.18);
 }
 .mpos-drop-panel a {
   display: block;
@@ -3979,14 +3981,14 @@ a.auth-submit {
   margin-left: auto;
   background: transparent;
   border: 0;
-  color: #fff;
+  color: var(--white);
   cursor: pointer;
 }
 .mpos-mobile {
   background: #fff;
   padding: 8px 16px 16px;
   display: none;
-  box-shadow: 0 18px 40px rgba(15, 35, 80, 0.12);
+  box-shadow: 0 18px 40px rgba(5, 16, 14, 0.12);
 }
 .mpos-mobile a {
   display: block;
@@ -3996,8 +3998,11 @@ a.auth-submit {
   font-weight: 600;
 }
 .mpos-hero {
-  background: radial-gradient(1200px 500px at 80% 20%, #3b6bff 0%, var(--mpos-blue) 46%, var(--mpos-blue-deep) 100%);
-  color: #fff;
+  background:
+    radial-gradient(ellipse 70% 55% at 80% 20%, rgba(198, 232, 0, 0.16), transparent 58%),
+    radial-gradient(ellipse 55% 45% at 12% 80%, rgba(15, 107, 102, 0.55), transparent 62%),
+    linear-gradient(155deg, #050807 0%, #0a1a18 42%, #073532 100%);
+  color: var(--white);
   min-height: calc(100vh - 76px);
   display: flex;
   align-items: center;
@@ -4036,18 +4041,19 @@ a.auth-submit {
   font-size: 1rem;
   white-space: nowrap;
 }
-.mpos-pill-cyan {
-  background: var(--mpos-cyan);
-  color: #04263a;
+.mpos-pill-cyan,
+.mpos-pill-light {
+  background: var(--mpos-lime);
+  color: var(--mpos-ink);
 }
+.mpos-pill-cyan:hover,
+.mpos-pill-light:hover { background: var(--lime-soft); }
 .mpos-pill-ghost {
   background: transparent;
-  color: #fff;
-  border: 1.5px solid #fff;
+  color: var(--white);
+  border: 1.5px solid rgba(247, 251, 248, 0.72);
 }
 .mpos-pill-light {
-  background: #fff;
-  color: var(--mpos-blue);
   min-height: 40px;
   padding: 0 16px;
   font-size: 0.92rem;
@@ -4063,8 +4069,8 @@ a.auth-submit {
   height: 44px;
   border-radius: 50%;
   border: 0;
-  background: #fff;
-  color: var(--mpos-blue);
+  background: var(--white);
+  color: var(--mpos-ink);
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -4084,7 +4090,7 @@ a.auth-submit {
 .mpos-band-paper { background: var(--mpos-paper); }
 .mpos-kicker {
   margin: 0 0 10px;
-  color: var(--mpos-blue);
+  color: var(--mpos-teal);
   font-size: 0.82rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -4128,20 +4134,20 @@ a.auth-submit {
   height: 8px;
   margin-right: 10px;
   border-radius: 50%;
-  background: var(--mpos-cyan);
+  background: var(--mpos-lime);
 }
 .mpos-bill,
 .mpos-phone,
 .mpos-report {
   background: #fff;
   border-radius: 28px;
-  box-shadow: 0 24px 60px rgba(22, 57, 176, 0.12);
+  box-shadow: 0 24px 60px rgba(5, 16, 14, 0.12);
   padding: 22px;
 }
 .mpos-band-paper .mpos-bill,
 .mpos-band-paper .mpos-phone,
 .mpos-band-paper .mpos-report {
-  box-shadow: 0 18px 40px rgba(22, 57, 176, 0.08);
+  box-shadow: 0 18px 40px rgba(5, 16, 14, 0.08);
 }
 .mpos-bill p,
 .mpos-report p,
@@ -4159,15 +4165,15 @@ a.auth-submit {
 }
 .mpos-bill-foot span,
 .mpos-phone-total strong {
-  background: var(--mpos-blue);
-  color: #fff;
+  background: var(--mpos-teal);
+  color: var(--white);
   border-radius: 999px;
   padding: 8px 14px;
 }
 .mpos-phone {
   width: min(280px, 100%);
   margin-left: auto;
-  border: 10px solid #1e2b32;
+  border: 10px solid var(--mpos-ink);
   border-radius: 36px;
 }
 .mpos-report strong {
@@ -4186,7 +4192,7 @@ a.auth-submit {
   flex: 1;
   display: block;
   border-radius: 8px 8px 0 0;
-  background: linear-gradient(#7ec8ff, var(--mpos-blue));
+  background: linear-gradient(var(--mpos-lime), var(--mpos-teal));
 }
 .mpos-places {
   background: var(--mpos-ink);
@@ -4220,8 +4226,8 @@ a.auth-submit {
   border-radius: 14px;
   display: grid;
   place-items: center;
-  background: var(--mpos-cyan);
-  color: #04263a;
+  background: var(--mpos-lime);
+  color: var(--mpos-ink);
   margin-bottom: 18px;
 }
 .mpos-place-grid h3,
@@ -4236,7 +4242,7 @@ a.auth-submit {
 }
 .mpos-step-grid strong {
   display: block;
-  color: var(--mpos-blue);
+  color: var(--mpos-teal);
   font-size: 1.6rem;
   letter-spacing: -0.04em;
   margin-bottom: 12px;
@@ -4263,8 +4269,10 @@ a.auth-submit {
   line-height: 1.6;
 }
 .mpos-close {
-  background: var(--mpos-blue);
-  color: #fff;
+  background:
+    radial-gradient(ellipse 60% 80% at 90% 20%, rgba(198, 232, 0, 0.14), transparent 55%),
+    linear-gradient(155deg, #050807 0%, #0a1a18 55%, #073532 100%);
+  color: var(--white);
   padding: 88px 0;
 }
 .mpos-close p {
@@ -4302,7 +4310,7 @@ a.auth-submit {
   line-height: 1.5;
 }
 .mpos-price-hero {
-  background: #fff;
+  background: var(--white);
   padding: 56px 0 12px;
 }
 .mpos-price-hero h1 {
@@ -4337,14 +4345,14 @@ a.auth-submit {
   border: 1px solid #e6ebf2;
 }
 .mpos-price-grid article.is-popular {
-  border: 2px solid var(--mpos-blue);
+  border: 2px solid var(--mpos-teal);
 }
 .mpos-badge {
   position: absolute;
   top: 16px;
   right: 16px;
-  background: var(--mpos-cyan);
-  color: #04263a;
+  background: var(--mpos-lime);
+  color: var(--mpos-ink);
   font-size: 0.75rem;
   font-weight: 700;
   border-radius: 999px;
@@ -4434,7 +4442,7 @@ a.auth-submit {
   display: inline-flex;
   align-items: center;
 }
-.mpos-yes { color: var(--mpos-blue); }
+.mpos-yes { color: var(--mpos-teal); }
 .mpos-no { color: #b0bcc6; }
 .mpos-sr {
   position: absolute;
