@@ -1,0 +1,192 @@
+const PLATES = {
+  kopi: '/pos/kopi.jpg',
+  roti: '/pos/roti.jpg',
+  pisang: '/pos/pisang.jpg',
+  teh: '/pos/teh.jpg',
+} as const;
+
+function Plate({ kind }: { kind: keyof typeof PLATES }) {
+  return (
+    <span className={`art-plate is-${kind}`}>
+      <img src={PLATES[kind]} alt="" />
+    </span>
+  );
+}
+
+const MENU = [
+  { name: 'Es kopi susu', price: '28.000', kind: 'kopi' as const, note: 'Less ice' },
+  { name: 'Roti bakar', price: '22.000', kind: 'roti' as const, note: 'Keju' },
+  { name: 'Pisang goreng', price: '18.000', kind: 'pisang' as const, note: 'Cokelat' },
+  { name: 'Teh tarik', price: '15.000', kind: 'teh' as const, note: 'Hangat' },
+];
+
+export function BillArt() {
+  return (
+    <div className="dev-mac" aria-hidden="true">
+      <div className="dev-mac-lid">
+        <span className="dev-mac-notch" />
+        <div className="dev-mac-glass">
+        <div className="art-pos">
+      <div className="art-chrome">
+        <strong>Kasir</strong>
+        <span className="art-chip">Meja A3</span>
+      </div>
+      <div className="art-pos-body">
+        <div className="art-tiles">
+          <div className="art-cats">
+            <span className="is-on">Kopi</span>
+            <span>Makanan</span>
+          </div>
+          {MENU.map((item, index) => (
+            <div key={item.name} className={index === 0 ? 'art-tile is-on' : 'art-tile'}>
+              <Plate kind={item.kind} />
+              <b>{item.name}</b>
+              <small>Rp{item.price}</small>
+            </div>
+          ))}
+        </div>
+        <aside className="art-ticket">
+          <p>Pesanan</p>
+          <div>
+            <span>
+              <i>1×</i>Es kopi susu
+            </span>
+            <b>28rb</b>
+          </div>
+          <div>
+            <span>
+              <i>1×</i>Roti bakar
+            </span>
+            <b>22rb</b>
+          </div>
+          <div>
+            <span>Pajak</span>
+            <b>5rb</b>
+          </div>
+          <div className="art-total">
+            <span>Total</span>
+            <b>55rb</b>
+          </div>
+          <span className="art-send">Kirim pesanan</span>
+        </aside>
+      </div>
+        </div>
+        </div>
+      </div>
+      <div className="dev-mac-base">
+        <div className="dev-mac-keys" />
+        <div className="dev-mac-pad" />
+      </div>
+    </div>
+  );
+}
+
+export function PhoneArt() {
+  return (
+    <div className="dev-iphone" aria-hidden="true">
+      <span className="dev-iphone-silent" />
+      <span className="dev-iphone-vol" />
+      <span className="dev-iphone-power" />
+      <div className="dev-iphone-bezel">
+        <span className="dev-island" />
+        <div className="art-screen">
+        <div className="art-status">
+          <b>09:41</b>
+          <span className="art-signal" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <i className="art-battery" />
+          </span>
+        </div>
+        <div className="art-phone-top">
+          <strong>Kedai Halaman</strong>
+          <small>Meja A3</small>
+        </div>
+        <div className="art-pills">
+          <span className="is-on">Kopi</span>
+          <span>Makanan</span>
+          <span>Camilan</span>
+        </div>
+        {MENU.slice(0, 3).map((item) => (
+          <article key={item.name} className="art-dish">
+            <Plate kind={item.kind} />
+            <div>
+              <b>{item.name}</b>
+              <small>{item.note}</small>
+              <em>Rp{item.price}</em>
+            </div>
+          </article>
+        ))}
+        <div className="art-cart">
+          <span>
+            2 barang
+            <small>Rp50.000</small>
+          </span>
+          <b>Lihat pesanan</b>
+        </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const BARS = [42, 68, 54, 86, 62, 74, 48];
+const HOURS = ['10', '11', '12', '13', '14', '15', '16'];
+const RANKS = [
+  { name: 'Es kopi susu', count: '18' },
+  { name: 'Roti bakar', count: '11' },
+  { name: 'Teh tarik', count: '7' },
+];
+
+export function ReportArt() {
+  return (
+    <div className="dev-ipad" aria-hidden="true">
+      <span className="dev-ipad-cam" />
+      <div className="dev-ipad-bezel">
+    <div className="art-report">
+      <div className="art-report-head">
+        <div>
+          <small>Hari ini</small>
+          <strong>Rp612.400</strong>
+        </div>
+        <span className="art-chip is-lime">12 tutup</span>
+      </div>
+      <div className="art-kpis">
+        <div>
+          <small>Bon</small>
+          <b>12</b>
+        </div>
+        <div>
+          <small>Meja isi</small>
+          <b>8</b>
+        </div>
+        <div>
+          <small>Paling laku</small>
+          <b>Kopi</b>
+        </div>
+      </div>
+      <div className="art-chart">
+        {BARS.map((height, index) => (
+          <i key={HOURS[index]} className={index === 3 ? 'is-peak' : undefined} style={{ height: `${height}%` }} />
+        ))}
+      </div>
+      <div className="art-hours">
+        {HOURS.map((hour) => (
+          <span key={hour}>{hour}</span>
+        ))}
+      </div>
+      <ol className="art-rank">
+        {RANKS.map((row, index) => (
+          <li key={row.name}>
+            <span>{index + 1}</span>
+            {row.name}
+            <b>{row.count}</b>
+          </li>
+        ))}
+      </ol>
+    </div>
+      </div>
+    </div>
+  );
+}

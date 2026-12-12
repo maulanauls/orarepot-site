@@ -9,6 +9,7 @@ import {
   ShoppingBag,
   UtensilsCrossed,
 } from 'lucide-react';
+import { BillArt, PhoneArt, ReportArt } from '@/components/product/pos-art';
 import { PosFrame } from '@/components/product/pos-frame';
 import { KASIR_APP_URL } from '@/lib/kasir-app';
 import { ORDER_APP_URL } from '@/lib/order-app';
@@ -88,62 +89,12 @@ const FAQS = [
   },
 ];
 
-function Mock({ kind }: { kind: 'bill' | 'phone' | 'report' }) {
-  if (kind === 'phone') {
-    return (
-      <div className="mpos-phone" aria-hidden="true">
-        <div className="mpos-phone-bar">Meja A3</div>
-        <div className="mpos-phone-row">
-          <span>Es kopi susu</span>
-          <strong>28</strong>
-        </div>
-        <div className="mpos-phone-row">
-          <span>Roti bakar</span>
-          <strong>22</strong>
-        </div>
-        <div className="mpos-phone-total">
-          <span>Total</span>
-          <strong>50</strong>
-        </div>
-      </div>
-    );
-  }
-  if (kind === 'report') {
-    return (
-      <div className="mpos-report" aria-hidden="true">
-        <p>Hari ini</p>
-        <strong>12 tagihan tutup</strong>
-        <div className="mpos-bars">
-          <i style={{ height: '46%' }} />
-          <i style={{ height: '72%' }} />
-          <i style={{ height: '58%' }} />
-          <i style={{ height: '90%' }} />
-          <i style={{ height: '64%' }} />
-        </div>
-      </div>
-    );
-  }
-  return (
-    <div className="mpos-bill" aria-hidden="true">
-      <p>Tagihan · Meja A3</p>
-      <div>
-        <span>Es kopi susu</span>
-        <span>1</span>
-      </div>
-      <div>
-        <span>Roti bakar</span>
-        <span>1</span>
-      </div>
-      <div className="mpos-bill-foot">
-        <span>Kirim pesanan</span>
-      </div>
-    </div>
-  );
-}
+const ARTS = [BillArt, ReportArt, PhoneArt] as const;
 
 export function PosMarketingPage() {
   const [slide, setSlide] = useState(0);
   const current = SLIDES[slide];
+  const HeroArt = ARTS[slide];
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -159,37 +110,42 @@ export function PosMarketingPage() {
   return (
     <PosFrame overlay>
       <section className="mpos-hero" aria-roledescription="carousel" aria-label="Pengenalan kasir">
-        <div className="mpos-wrap mpos-hero-copy">
-          <h1>{current.title}</h1>
-          <p>{current.body}</p>
-          <div className="mpos-hero-actions">
-            <a className="mpos-pill mpos-pill-cyan" href={`${KASIR_APP_URL}/dashboard/pos`}>
-              Buka kasir
-            </a>
-            <a className="mpos-pill mpos-pill-ghost" href={ORDER_APP_URL}>
-              Menu tamu
-            </a>
-          </div>
-          <div className="mpos-hero-nav">
-            <button type="button" aria-label="Slide sebelumnya" onClick={() => go(slide - 1)}>
-              <ArrowLeft size={18} />
-            </button>
-            <div className="mpos-dots" role="tablist" aria-label="Slide">
-              {SLIDES.map((item, index) => (
-                <button
-                  key={item.title}
-                  type="button"
-                  role="tab"
-                  aria-selected={index === slide}
-                  aria-label={`Slide ${index + 1}`}
-                  className={index === slide ? 'is-on' : undefined}
-                  onClick={() => setSlide(index)}
-                />
-              ))}
+        <div className="mpos-wrap mpos-hero-grid">
+          <div className="mpos-hero-copy">
+            <h1>{current.title}</h1>
+            <p>{current.body}</p>
+            <div className="mpos-hero-actions">
+              <a className="mpos-pill mpos-pill-cyan" href={`${KASIR_APP_URL}/dashboard/pos`}>
+                Buka kasir
+              </a>
+              <a className="mpos-pill mpos-pill-ghost" href={ORDER_APP_URL}>
+                Menu tamu
+              </a>
             </div>
-            <button type="button" aria-label="Slide berikutnya" onClick={() => go(slide + 1)}>
-              <ArrowRight size={18} />
-            </button>
+            <div className="mpos-hero-nav">
+              <button type="button" aria-label="Slide sebelumnya" onClick={() => go(slide - 1)}>
+                <ArrowLeft size={18} />
+              </button>
+              <div className="mpos-dots" role="tablist" aria-label="Slide">
+                {SLIDES.map((item, index) => (
+                  <button
+                    key={item.title}
+                    type="button"
+                    role="tab"
+                    aria-selected={index === slide}
+                    aria-label={`Slide ${index + 1}`}
+                    className={index === slide ? 'is-on' : undefined}
+                    onClick={() => setSlide(index)}
+                  />
+                ))}
+              </div>
+              <button type="button" aria-label="Slide berikutnya" onClick={() => go(slide + 1)}>
+                <ArrowRight size={18} />
+              </button>
+            </div>
+          </div>
+          <div className="art-stage" key={current.title}>
+            <HeroArt />
           </div>
         </div>
       </section>
@@ -211,7 +167,7 @@ export function PosMarketingPage() {
                 ))}
               </ul>
             </div>
-            <Mock kind={band.mock} />
+            {band.mock === 'bill' ? <BillArt /> : band.mock === 'phone' ? <PhoneArt /> : <ReportArt />}
           </div>
         </section>
       ))}
