@@ -3896,6 +3896,8 @@ a.auth-submit {
 }
 .mpos-header.is-overlay {
   position: absolute;
+  left: 0;
+  right: 0;
   background: transparent;
 }
 .mpos:has(.mpos-header.is-overlay) .mpos-hero {
@@ -3969,7 +3971,9 @@ a.auth-submit {
   display: flex;
   align-items: center;
   gap: 18px;
+  flex-shrink: 0;
 }
+.mpos-header .mpos-pill { flex-shrink: 0; }
 .mpos-burger {
   display: none;
   margin-left: auto;
@@ -4030,6 +4034,7 @@ a.auth-submit {
   text-decoration: none;
   font-weight: 700;
   font-size: 1rem;
+  white-space: nowrap;
 }
 .mpos-pill-cyan {
   background: var(--mpos-cyan);
