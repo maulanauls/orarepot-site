@@ -24,6 +24,12 @@ const PRODUCT_KEYS: Record<
     title: 'products.pulsaTitle',
     desc: 'products.pulsaDesc',
   },
+  'ora-repot-pos': {
+    label: 'products.posLabel',
+    short: 'products.posShort',
+    title: 'products.posTitle',
+    desc: 'products.posDesc',
+  },
 };
 
 export function getLocalizedProducts(locale: Locale): Product[] {

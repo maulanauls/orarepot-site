@@ -15,7 +15,8 @@ function isAppShell(pathname: string) {
     pathname.startsWith('/forgot-password') ||
     pathname.startsWith('/invite') ||
     pathname.startsWith('/demo') ||
-    pathname.startsWith('/order')
+    pathname.startsWith('/order') ||
+    pathname.startsWith('/ora-repot-pos')
   );
 }
 

@@ -1,9 +1,10 @@
-import { Bot, Radio, Ticket, type LucideIcon } from 'lucide-react';
+import { Bot, Radio, Store, Ticket, type LucideIcon } from 'lucide-react';
 
 export type ProductSlug =
   | 'agentic-ai'
   | 'waba-messaging'
-  | 'pulsa-dan-voucher-game';
+  | 'pulsa-dan-voucher-game'
+  | 'ora-repot-pos';
 
 export type Product = {
   slug: ProductSlug;
@@ -119,6 +120,39 @@ export const products: Product[] = [
       },
     ],
     cta: 'Beli produk digital',
+  },
+  {
+    slug: 'ora-repot-pos',
+    href: '/ora-repot-pos',
+    label: 'Ora Repot POS',
+    shortTitle: 'Point of Sale',
+    title: 'Kasir untuk outlet, meja, dan pesanan tamu',
+    description:
+      'Buka tagihan di kasir, biarkan tamu memesan dari tautan meja, lalu baca stok dan laporan hari ini.',
+    seoTitle: 'Ora Repot POS, aplikasi kasir untuk outlet',
+    seoDescription:
+      'Kasir Ora Repot untuk tagihan, meja, stok, dan laporan. Tamu memesan dari tautan meja tanpa memasang aplikasi.',
+    icon: Store,
+    highlights: [
+      'Tagihan dari kasir',
+      'Pesanan tamu lewat tautan meja',
+      'Stok, promo, dan laporan harian',
+    ],
+    benefits: [
+      {
+        title: 'Kasir yang langsung dipakai',
+        body: 'Pilih menu, catat pilihan dan catatan, lalu kirim pesanan. Statusnya diikuti dari daftar pesanan.',
+      },
+      {
+        title: 'Menu untuk tamu',
+        body: 'Setiap meja punya tautan. Tamu memilih menu, mengisi catatan, dan memilih cara bayar yang outlet nyalakan.',
+      },
+      {
+        title: 'Angka hari ini',
+        body: 'Laporan menampilkan tagihan yang sudah tutup dan menu yang paling laku, tanpa buku kas terpisah.',
+      },
+    ],
+    cta: 'Buka kasir',
   },
 ];
 

@@ -6,6 +6,8 @@ const PAGES: { path: string; priority: number }[] = [
   { path: '/waba-messaging', priority: 0.9 },
   { path: '/agentic-ai', priority: 0.8 },
   { path: '/pulsa-dan-voucher-game', priority: 0.7 },
+  { path: '/ora-repot-pos', priority: 0.9 },
+  { path: '/ora-repot-pos/harga', priority: 0.8 },
   { path: '/harga/di/orarepot', priority: 0.8 },
   { path: '/demo/di/orarepot', priority: 0.6 },
   { path: '/docs', priority: 0.7 },

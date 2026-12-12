@@ -1,4 +1,4 @@
-# Ora Repot landing — Next.js (artifacts/whatsapp-blast-landing)
+# Ora Repot landing — Next.js (artifacts/orarepot-landing)
 FROM node:22-alpine AS deps
 WORKDIR /app
 # Do NOT copy package-lock.json — a corrupt/incomplete lock crashes npm arborist

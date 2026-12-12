@@ -85,21 +85,32 @@ export function Navbar() {
                     {products.map((product) => {
                       const Icon = product.icon;
                       return (
-                        <Link
-                          key={product.slug}
-                          href={product.href}
-                          className="produk-mega-item"
-                          role="menuitem"
-                          onClick={() => setOpenProduk(false)}
-                        >
-                          <span className="produk-mega-icon">
-                            <Icon size={18} />
-                          </span>
-                          <span>
-                            <strong>{product.label}</strong>
-                            <small>{product.shortTitle}</small>
-                          </span>
-                        </Link>
+                        <div key={product.slug}>
+                          <Link
+                            href={product.href}
+                            className="produk-mega-item"
+                            role="menuitem"
+                            onClick={() => setOpenProduk(false)}
+                          >
+                            <span className="produk-mega-icon">
+                              <Icon size={18} />
+                            </span>
+                            <span>
+                              <strong>{product.label}</strong>
+                              <small>{product.shortTitle}</small>
+                            </span>
+                          </Link>
+                          {product.slug === 'ora-repot-pos' && (
+                            <Link
+                              href="/ora-repot-pos/harga"
+                              className="produk-mega-sub"
+                              role="menuitem"
+                              onClick={() => setOpenProduk(false)}
+                            >
+                              {t('nav.pricing')}
+                            </Link>
+                          )}
+                        </div>
                       );
                     })}
                   </div>
@@ -150,9 +161,20 @@ export function Navbar() {
             </div>
             <p className="mobile-nav-label">{t('nav.products')}</p>
             {products.map((product) => (
-              <Link key={product.slug} href={product.href} onClick={() => setOpenMenu(false)}>
-                {product.label}
-              </Link>
+              <span key={product.slug}>
+                <Link href={product.href} onClick={() => setOpenMenu(false)}>
+                  {product.label}
+                </Link>
+                {product.slug === 'ora-repot-pos' && (
+                  <Link
+                    href="/ora-repot-pos/harga"
+                    className="mobile-nav-sub"
+                    onClick={() => setOpenMenu(false)}
+                  >
+                    {t('nav.pricing')}
+                  </Link>
+                )}
+              </span>
             ))}
             <Link href="/#solusi" onClick={() => setOpenMenu(false)}>
               {t('nav.solutions')}

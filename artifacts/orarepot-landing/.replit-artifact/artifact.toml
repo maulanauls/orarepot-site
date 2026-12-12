@@ -17,7 +17,7 @@ run = "pnpm --filter @workspace/whatsapp-blast-landing run dev"
 [services.production]
 build = [ "pnpm", "--filter", "@workspace/whatsapp-blast-landing", "run", "build" ]
 serve = "static"
-publicDir = "artifacts/whatsapp-blast-landing/dist/public"
+publicDir = "artifacts/orarepot-landing/dist/public"
 
 [[services.production.rewrites]]
 from = "/*"

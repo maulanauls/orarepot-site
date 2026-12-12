@@ -37,7 +37,7 @@ export const id: Messages = {
     mobileNav: 'Navigasi mobile',
   },
   footer: {
-    tagline: 'AI · Messaging · Digital goods.',
+    tagline: 'Kasir · AI · Messaging · Digital goods.',
   },
   home: {
     heroKicker: 'API OTP · Marketplace Pulsa',
@@ -70,10 +70,10 @@ export const id: Messages = {
     chatOut1: 'Sudah dikirim, Kak. Kode OTP berlaku 5 menit.',
     chatOut1Small: 'OTP API · WhatsApp',
     chatIn2: 'Oke, sudah saya masukin.',
-    pillarsKicker: 'Satu brand, tiga kekuatan',
-    pillarsHeading: 'Ora Repot menyatukan AI, messaging, dan digital goods.',
+    pillarsKicker: 'Satu brand, empat produk',
+    pillarsHeading: 'Ora Repot menyatukan kasir, AI, messaging, dan digital goods.',
     pillarsLead:
-      'Dari melayani pelanggan di WhatsApp, mengirim broadcast resmi, sampai beli pulsa dan voucher — semuanya dalam ekosistem yang sama.',
+      'Dari kasir outlet dan menu tamu, melayani pelanggan di WhatsApp, sampai beli pulsa dan voucher — semuanya dalam ekosistem yang sama.',
     learnProduct: 'Pelajari {label}',
     aiKicker: 'Agentic AI CRM',
     aiHeading: 'Asisten yang jaga customer relationship merchant.',
@@ -114,7 +114,7 @@ export const id: Messages = {
     faqHeading: 'Satu platform, banyak pertanyaan wajar.',
     faq1q: 'Apa itu Ora Repot?',
     faq1a:
-      'Ora Repot adalah platform SaaS untuk merchant WhatsApp: AI Assistant, broadcast & OTP resmi (WABA), serta pembelian pulsa dan voucher digital.',
+      'Ora Repot adalah platform untuk merchant: kasir outlet, AI Assistant, broadcast & OTP resmi (WABA), serta pembelian pulsa dan voucher digital.',
     faq2q: 'Bagaimana AI Assistant membantu merchant?',
     faq2a:
       'AI membantu menjawab chat, follow-up prospek, dan menjaga hubungan pelanggan agar tim tidak kewalahan.',
@@ -148,6 +148,11 @@ export const id: Messages = {
     pulsaTitle: 'Pulsa, voucher game, dan produk digital',
     pulsaDesc:
       'Isi pulsa, top-up game, dan produk digital lain untuk merchant — checkout sederhana dalam satu ekosistem Ora Repot.',
+    posLabel: 'Ora Repot POS',
+    posShort: 'Point of Sale',
+    posTitle: 'Kasir untuk outlet, meja, dan pesanan tamu',
+    posDesc:
+      'Buka tagihan di kasir, biarkan tamu memesan dari tautan meja, lalu baca stok dan laporan hari ini.',
   },
   auth: {
     signInTitle: 'Masuk',
@@ -803,7 +808,7 @@ export const en: Messages = {
     mobileNav: 'Mobile navigation',
   },
   footer: {
-    tagline: 'AI · Messaging · Digital goods.',
+    tagline: 'Counter · AI · Messaging · Digital goods.',
   },
   home: {
     heroKicker: 'OTP API · Airtime Marketplace',
@@ -836,10 +841,10 @@ export const en: Messages = {
     chatOut1: 'It’s sent. The OTP is valid for 5 minutes.',
     chatOut1Small: 'OTP API · WhatsApp',
     chatIn2: 'Got it, I’ve entered the code.',
-    pillarsKicker: 'One brand, three strengths',
-    pillarsHeading: 'Ora Repot unites AI, messaging, and digital goods.',
+    pillarsKicker: 'One brand, four products',
+    pillarsHeading: 'Ora Repot unites the counter, AI, messaging, and digital goods.',
     pillarsLead:
-      'From serving customers on WhatsApp and sending official broadcasts to buying airtime and vouchers — all in one ecosystem.',
+      'From the outlet counter and guest menu, to serving customers on WhatsApp and buying airtime — all in one ecosystem.',
     learnProduct: 'Explore {label}',
     aiKicker: 'Agentic AI CRM',
     aiHeading: 'An assistant that protects merchant customer relationships.',
@@ -880,7 +885,7 @@ export const en: Messages = {
     faqHeading: 'One platform, plenty of fair questions.',
     faq1q: 'What is Ora Repot?',
     faq1a:
-      'Ora Repot is a SaaS platform for WhatsApp merchants: AI Assistant, official broadcast & OTP (WABA), plus airtime and digital vouchers.',
+      'Ora Repot is a platform for merchants: an outlet counter, AI Assistant, official broadcast & OTP (WABA), plus airtime and digital vouchers.',
     faq2q: 'How does the AI Assistant help merchants?',
     faq2a:
       'AI helps answer chats, follow up leads, and maintain customer relationships so your team is not overwhelmed.',
@@ -913,6 +918,11 @@ export const en: Messages = {
     pulsaTitle: 'Airtime, game vouchers, and digital products',
     pulsaDesc:
       'Top up airtime, game credits, and other digital goods for merchants — simple checkout in the Ora Repot ecosystem.',
+    posLabel: 'Ora Repot POS',
+    posShort: 'Point of Sale',
+    posTitle: 'A counter for the outlet, its tables, and guest orders',
+    posDesc:
+      'Open a bill at the counter, let guests order from a table link, then read stock and today’s report.',
   },
   auth: {
     signInTitle: 'Sign in',

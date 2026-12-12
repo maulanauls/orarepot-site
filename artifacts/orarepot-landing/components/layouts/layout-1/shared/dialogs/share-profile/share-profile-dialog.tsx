@@ -10,7 +10,7 @@ import {
   ShareProfileUsers,
   ShareProfileViaEmail,
   ShareProfileViaLink,
-} from './';
+} from '.';
 
 export function ShareProfileDialog({
   open,

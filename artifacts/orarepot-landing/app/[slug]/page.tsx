@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getProduct, products, type ProductSlug } from '@/content/products';
+import { PosMarketingPage } from '@/components/product/pos-marketing-page';
 import { ProductPage } from '@/components/product/product-page';
 import { pageMetadata, serviceJsonLd } from '@/lib/seo';
 
@@ -36,7 +37,11 @@ export default async function Page({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <ProductPage slug={product.slug as ProductSlug} />
+      {product.slug === 'ora-repot-pos' ? (
+        <PosMarketingPage />
+      ) : (
+        <ProductPage slug={product.slug as ProductSlug} />
+      )}
     </>
   );
 }
