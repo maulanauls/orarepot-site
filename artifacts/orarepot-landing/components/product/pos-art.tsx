@@ -92,12 +92,15 @@ export function PhoneArt() {
         <div className="art-screen">
         <div className="art-status">
           <b>09:41</b>
-          <span className="art-signal" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-            <i className="art-battery" />
-          </span>
+          <svg viewBox="0 0 68 13" aria-hidden="true">
+            <rect x="0" y="8" width="3" height="4" rx="0.7" fill="#0c1413" />
+            <rect x="5" y="5" width="3" height="7" rx="0.7" fill="#0c1413" />
+            <rect x="10" y="2.5" width="3" height="9.5" rx="0.7" fill="#0c1413" />
+            <rect x="15" y="0.5" width="3" height="11.5" rx="0.7" fill="#0c1413" />
+            <rect x="46" y="1.5" width="18" height="10" rx="2.2" fill="none" stroke="#0c1413" strokeWidth="1.2" />
+            <rect x="64.4" y="4.5" width="1.6" height="4" rx="0.6" fill="#0c1413" />
+            <rect x="48.2" y="3.5" width="12" height="6" rx="1" fill="#0c1413" />
+          </svg>
         </div>
         <div className="art-phone-top">
           <strong>Kedai Halaman</strong>
