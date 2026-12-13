@@ -142,47 +142,61 @@ export function PosHeroShot() {
     <div className="hero-shot" ref={shot} aria-hidden="true">
       <div className="pos-screen pos-screen-laptop" ref={laptop}>
         <div className="hlap">
-          <header>
-            <strong>Kasir</strong>
-            <span>Meja A3</span>
-          </header>
-          <div className="hlap-body">
-            <div className="hlap-menu">
-              <div className="hlap-cats">
-                <b>Semua</b>
-                <span>Minuman</span>
-                <span>Makanan</span>
-              </div>
-              <div className="hlap-grid">
-                {FOOD.map((item) => (
-                  <article key={item.name}>
-                    <img src={item.src} alt="" />
-                    <b>{item.name}</b>
-                    <small>Rp{item.price.replace('rb', '.000')}</small>
-                  </article>
-                ))}
-              </div>
+          <aside className="hlap-ticket">
+            <div className="hlap-order">
+              <b>+</b>
+              <span>101</span>
             </div>
-            <aside className="hlap-bon">
-              <strong>Bon</strong>
-              <div className="hlap-lines">
-                <p>
-                  <b>Es kopi susu</b>
-                  <em>Rp28.000</em>
-                  <small>1</small>
-                </p>
-                <p>
-                  <b>Roti bakar</b>
-                  <em>Rp22.000</em>
-                  <small>1</small>
-                </p>
-              </div>
-              <div className="hlap-total">
+            <div className="hlap-lines">
+              <p>
+                <b>Es kopi susu</b>
+                <small>1</small>
+                <em>Rp28.000</em>
+              </p>
+              <p>
+                <b>Roti bakar</b>
+                <small>1</small>
+                <em>Rp22.000</em>
+              </p>
+            </div>
+            <div className="hlap-sum">
+              <p>
                 <span>Total</span>
                 <b>Rp50.000</b>
-              </div>
-              <em className="hlap-send">Kirim ke dapur</em>
-            </aside>
+              </p>
+            </div>
+            <div className="hlap-pad">
+              {['1', '2', '3', 'Qty', '4', '5', '6', '⌫'].map((key) => (
+                <i key={key} className={key === 'Qty' ? 'is-on' : key === '⌫' ? 'is-del' : undefined}>
+                  {key}
+                </i>
+              ))}
+            </div>
+            <em>Bayar</em>
+          </aside>
+          <div className="hlap-catalog">
+            <header>
+              <label>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="6" />
+                  <path d="m16 16 4 4" />
+                </svg>
+                Cari menu
+              </label>
+              <span>
+                <b>A</b>
+                Kasir
+              </span>
+            </header>
+            <div className="hlap-grid">
+              {[...FOOD, FOOD[0], FOOD[3]].map((item, index) => (
+                <article key={`${item.name}-${index}`}>
+                  <img src={item.src} alt="" />
+                  <b>{item.name}</b>
+                  <small>Rp{item.price.replace('rb', '.000')}</small>
+                </article>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -225,15 +239,42 @@ export function PosHeroShot() {
       <div className="pos-screen pos-screen-tablet" ref={tablet}>
         <div className="htab">
           <header>
-            <strong>Menu</strong>
-            <span>Hari ini</span>
+            <strong>Dapur</strong>
+            <span>Diproses</span>
           </header>
-          <div className="htab-grid">
-            {FOOD.map((item) => (
-              <article key={item.name}>
-                <img src={item.src} alt="" />
-                <b>{item.name}</b>
-                <small>Rp{item.price.replace('rb', '.000')}</small>
+          <div className="htab-floor">
+            <b>Meja</b>
+            <div>
+              {[
+                { n: '1' },
+                { n: '2', state: 'is-busy' },
+                { n: 'A3', state: 'is-on' },
+                { n: '4' },
+                { n: '5', state: 'is-busy' },
+                { n: '6' },
+                { n: '7' },
+                { n: '8' },
+              ].map((table) => (
+                <i key={table.n} className={table.state}>
+                  {table.n}
+                </i>
+              ))}
+            </div>
+          </div>
+          <div className="htab-orders">
+            {[
+              { table: 'Meja A3', items: ['Es kopi susu', 'Roti bakar'] },
+              { table: 'Meja 5', items: ['Pisang goreng', 'Teh tarik'] },
+            ].map((order) => (
+              <article key={order.table}>
+                <header>
+                  <b>{order.table}</b>
+                  <span>Diproses</span>
+                </header>
+                {order.items.map((item) => (
+                  <p key={item}>{item}</p>
+                ))}
+                <em>Siap</em>
               </article>
             ))}
           </div>

@@ -12,6 +12,12 @@ import { AuthSnackbar, friendlyAuthError } from '@/components/auth/auth-snackbar
 
 type Mode = 'signin' | 'register';
 
+function nextAfterAuth() {
+  const next = new URLSearchParams(window.location.search).get('next');
+  if (next && next.startsWith('/') && !next.startsWith('//') && !next.includes('\\')) return next;
+  return '/dashboard/otp';
+}
+
 export function AuthShell({ mode }: { mode: Mode }) {
   const router = useRouter();
   const t = useT();
@@ -37,7 +43,7 @@ export function AuthShell({ mode }: { mode: Mode }) {
       try {
         const auth = await loginUser({ email: identifier, password });
         persistAuth(auth);
-        router.push(pendingInviteHref() ?? '/dashboard/otp');
+        router.push(pendingInviteHref() ?? nextAfterAuth());
       } catch (err) {
         setSubmitting(false);
         const raw = err instanceof Error ? err.message : t('auth.signInFailed');
@@ -58,7 +64,7 @@ export function AuthShell({ mode }: { mode: Mode }) {
       const code = await requestGoogleCode();
       const auth = await loginWithGoogle(code);
       persistAuth(auth);
-      router.push(pendingInviteHref() ?? '/dashboard/otp');
+      router.push(pendingInviteHref() ?? nextAfterAuth());
     } catch (err) {
       setSubmitting(false);
       const raw = err instanceof Error ? err.message : t('auth.googleFailed');

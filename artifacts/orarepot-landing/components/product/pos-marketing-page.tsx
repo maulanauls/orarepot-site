@@ -13,8 +13,7 @@ import { BillArt, ReportArt } from '@/components/product/pos-art';
 import { OrderPhoneShot } from '@/components/product/order-phone-shot';
 import { PosHeroShot } from '@/components/product/pos-hero-shot';
 import { PosFrame } from '@/components/product/pos-frame';
-import { KASIR_APP_URL } from '@/lib/kasir-app';
-import { ORDER_APP_URL } from '@/lib/order-app';
+import { getToken } from '@/lib/session';
 
 const SLIDES = [
   {
@@ -106,6 +105,14 @@ export function PosMarketingPage() {
     setSlide((next + SLIDES.length) % SLIDES.length);
   }
 
+  function openKasir() {
+    if (getToken()) {
+      window.location.assign('/dashboard/pos');
+      return;
+    }
+    window.location.assign('/sign-in?next=/dashboard/pos');
+  }
+
   return (
     <PosFrame>
       <section className="mpos-hero" aria-roledescription="carousel" aria-label="Pengenalan kasir">
@@ -114,12 +121,9 @@ export function PosMarketingPage() {
             <h1>{current.title}</h1>
             <p>{current.body}</p>
             <div className="mpos-hero-actions">
-              <a className="mpos-pill mpos-pill-cyan" href={`${KASIR_APP_URL}/dashboard/pos`}>
+              <button type="button" className="mpos-pill mpos-pill-cyan" onClick={openKasir}>
                 Buka kasir
-              </a>
-              <a className="mpos-pill mpos-pill-ghost" href={ORDER_APP_URL}>
-                Menu tamu
-              </a>
+              </button>
             </div>
             <div className="mpos-hero-nav">
               <button type="button" aria-label="Slide sebelumnya" onClick={() => go(slide - 1)}>
@@ -223,14 +227,11 @@ export function PosMarketingPage() {
       <section className="mpos-close">
         <div className="mpos-wrap">
           <h2>Coba kasirnya sekarang</h2>
-          <p>Kasir dan menu tamu bisa dibuka langsung, tanpa akun.</p>
+          <p>Masuk dulu, lalu buka kasir outlet.</p>
           <div className="mpos-hero-actions">
-            <a className="mpos-pill mpos-pill-cyan" href={`${KASIR_APP_URL}/dashboard/pos`}>
+            <button type="button" className="mpos-pill mpos-pill-cyan" onClick={openKasir}>
               Buka kasir
-            </a>
-            <a className="mpos-pill mpos-pill-ghost" href={ORDER_APP_URL}>
-              Menu tamu
-            </a>
+            </button>
           </div>
         </div>
       </section>
