@@ -15,8 +15,7 @@ function isAppShell(pathname: string) {
     pathname.startsWith('/forgot-password') ||
     pathname.startsWith('/invite') ||
     pathname.startsWith('/demo') ||
-    pathname.startsWith('/order') ||
-    pathname.startsWith('/ora-repot-pos')
+    pathname.startsWith('/order')
   );
 }
 
@@ -26,6 +25,15 @@ function isAppShell(pathname: string) {
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const appShell = isAppShell(pathname);
+
+  if (pathname.startsWith('/ora-repot-pos')) {
+    return (
+      <>
+        <Navbar />
+        {children}
+      </>
+    );
+  }
 
   if (appShell) {
     return <>{children}</>;

@@ -9,7 +9,8 @@ import {
   ShoppingBag,
   UtensilsCrossed,
 } from 'lucide-react';
-import { BillArt, PhoneArt, ReportArt } from '@/components/product/pos-art';
+import { BillArt, ReportArt } from '@/components/product/pos-art';
+import { OrderPhoneShot } from '@/components/product/order-phone-shot';
 import { PosHeroShot } from '@/components/product/pos-hero-shot';
 import { PosFrame } from '@/components/product/pos-frame';
 import { KASIR_APP_URL } from '@/lib/kasir-app';
@@ -106,7 +107,7 @@ export function PosMarketingPage() {
   }
 
   return (
-    <PosFrame overlay>
+    <PosFrame>
       <section className="mpos-hero" aria-roledescription="carousel" aria-label="Pengenalan kasir">
         <div className="mpos-wrap mpos-hero-grid">
           <div className="mpos-hero-copy">
@@ -165,7 +166,7 @@ export function PosMarketingPage() {
                 ))}
               </ul>
             </div>
-            {band.mock === 'bill' ? <BillArt /> : band.mock === 'phone' ? <PhoneArt /> : <ReportArt />}
+            {band.mock === 'bill' ? <BillArt /> : band.mock === 'phone' ? <OrderPhoneShot /> : <ReportArt />}
           </div>
         </section>
       ))}

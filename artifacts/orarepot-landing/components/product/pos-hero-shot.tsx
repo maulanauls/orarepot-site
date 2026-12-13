@@ -92,7 +92,7 @@ function project(el: HTMLElement, quad: Quad, width: number, height: number) {
   el.style.transform = `matrix3d(${m.join(',')})`;
 }
 
-function place(el: HTMLElement, quad: Quad, width: number, height: number, scale: number) {
+function place(el: HTMLElement, quad: Quad, width: number, height: number, scale: number, radius = 0) {
   const tl = [quad.tl[0] * width, quad.tl[1] * height];
   const tr = [quad.tr[0] * width, quad.tr[1] * height];
   const bl = [quad.bl[0] * width, quad.bl[1] * height];
@@ -100,6 +100,7 @@ function place(el: HTMLElement, quad: Quad, width: number, height: number, scale
   el.style.width = `${edge}px`;
   el.style.height = `${Math.hypot(bl[0] - tl[0], bl[1] - tl[1])}px`;
   el.style.fontSize = `${edge * scale}px`;
+  el.style.borderRadius = radius ? `${edge * radius}px` : '0';
   project(el, quad, width, height);
   el.classList.add('is-fit');
 }
@@ -122,9 +123,9 @@ export function PosHeroShot() {
     const fit = () => {
       const box = img.getBoundingClientRect();
       if (box.width < 8 || box.height < 8) return;
-      place(lap, LAPTOP, box.width, box.height, 0.038);
-      place(tab, TABLET, box.width, box.height, 0.058);
-      place(mob, PHONE, box.width, box.height, 0.072);
+      place(lap, LAPTOP, box.width, box.height, 0.032, 0.016);
+      place(tab, TABLET, box.width, box.height, 0.058, 0.03);
+      place(mob, PHONE, box.width, box.height, 0.086, 0.17);
     };
 
     fit();
@@ -139,40 +140,85 @@ export function PosHeroShot() {
 
   return (
     <div className="hero-shot" ref={shot} aria-hidden="true">
-      <div className="pos-screen pos-screen-phone" ref={phone}>
-        <div className="hphone">
-          <strong>Meja A3</strong>
-          <figure>
-            <img src={FOOD[0].src} alt="" />
-            <figcaption>
-              <b>{FOOD[0].name}</b>
-              <em>Rp28.000</em>
-            </figcaption>
-          </figure>
-          <span>Lihat pesanan</span>
-        </div>
-      </div>
       <div className="pos-screen pos-screen-laptop" ref={laptop}>
         <div className="hlap">
           <header>
             <strong>Kasir</strong>
             <span>Meja A3</span>
           </header>
-          <div className="hlap-grid">
-            {FOOD.slice(0, 2).map((item) => (
+          <div className="hlap-body">
+            <div className="hlap-menu">
+              <div className="hlap-cats">
+                <b>Semua</b>
+                <span>Minuman</span>
+                <span>Makanan</span>
+              </div>
+              <div className="hlap-grid">
+                {FOOD.map((item) => (
+                  <article key={item.name}>
+                    <img src={item.src} alt="" />
+                    <b>{item.name}</b>
+                    <small>Rp{item.price.replace('rb', '.000')}</small>
+                  </article>
+                ))}
+              </div>
+            </div>
+            <aside className="hlap-bon">
+              <strong>Bon</strong>
+              <div className="hlap-lines">
+                <p>
+                  <b>Es kopi susu</b>
+                  <em>Rp28.000</em>
+                  <small>1</small>
+                </p>
+                <p>
+                  <b>Roti bakar</b>
+                  <em>Rp22.000</em>
+                  <small>1</small>
+                </p>
+              </div>
+              <div className="hlap-total">
+                <span>Total</span>
+                <b>Rp50.000</b>
+              </div>
+              <em className="hlap-send">Kirim ke dapur</em>
+            </aside>
+          </div>
+        </div>
+      </div>
+      <div className="pos-screen pos-screen-phone" ref={phone}>
+        <div className="hphone">
+          <header>
+            <strong>Kedai Halaman</strong>
+            <small>Meja A3</small>
+          </header>
+          <nav>
+            <b>Kopi</b>
+            <span>Makanan</span>
+            <span>Camilan</span>
+          </nav>
+          <div className="hphone-list">
+            {[
+              { src: FOOD[0].src, name: 'Es kopi susu', note: 'Less ice', price: 'Rp28.000' },
+              { src: FOOD[1].src, name: 'Roti bakar', note: 'Keju', price: 'Rp22.000' },
+              { src: FOOD[2].src, name: 'Pisang goreng', note: 'Cokelat', price: 'Rp18.000' },
+            ].map((item) => (
               <article key={item.name}>
                 <img src={item.src} alt="" />
-                <b>{item.name}</b>
-                <small>Rp{item.price.replace('rb', '.000')}</small>
+                <div>
+                  <b>{item.name}</b>
+                  <small>{item.note}</small>
+                  <em>{item.price}</em>
+                </div>
               </article>
             ))}
           </div>
           <footer>
             <div>
-              <b>Total</b>
-              <span>Rp55.000</span>
+              <b>2 barang</b>
+              <small>Rp50.000</small>
             </div>
-            <em className="hlap-send">Kirim</em>
+            <em>Lihat pesanan</em>
           </footer>
         </div>
       </div>

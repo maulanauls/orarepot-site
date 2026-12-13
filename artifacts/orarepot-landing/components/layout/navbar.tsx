@@ -50,6 +50,7 @@ export function Navbar() {
     };
   }, []);
 
+  const solidBar = pathname.startsWith('/ora-repot-pos/harga');
   const isAuth =
     pathname.startsWith('/sign-in') ||
     pathname.startsWith('/register') ||
@@ -60,7 +61,7 @@ export function Navbar() {
 
   return (
     <>
-      <header className={cn('topbar', (scrolled || openMenu) && 'is-scrolled')}>
+      <header className={cn('topbar', (scrolled || openMenu || solidBar) && 'is-scrolled')}>
         <div className="container topbar-inner">
           <Link href="/" className="brand" data-testid="link-brand">
             <img src="/logo-orarepot.svg" alt="Ora Repot" className="brand-logo" />
