@@ -4197,10 +4197,8 @@ a.auth-submit {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(0, 0.78fr);
-  gap: 0.35em;
-  margin-left: 13%;
-  margin-right: 28%;
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 0.82fr);
+  gap: 0.4em;
 }
 .hlap-menu, .hlap-bon {
   min-width: 0;
@@ -4306,10 +4304,10 @@ a.auth-submit {
   color: #0c1413;
   font-style: normal;
   font-weight: 700;
-  font-size: 0.54em;
+  font-size: 0.62em;
   text-align: center;
   white-space: nowrap;
-  padding: 0.45em 0.35em;
+  padding: 0.5em 0.4em;
 }
 .hphone {
   height: 100%;
