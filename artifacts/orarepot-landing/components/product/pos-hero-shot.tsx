@@ -5,18 +5,24 @@ import { useLayoutEffect, useRef } from 'react';
 type Pt = [number, number];
 type Quad = { tl: Pt; tr: Pt; bl: Pt; br: Pt };
 
-// Corners of the transparent screens, as fractions of hero-frame.png.
+// Screen corners on hero-frame.png, from the PSD. Order is top-left, top-right, bottom-left, bottom-right.
 const LAPTOP: Quad = {
-  tl: [0.223, 0.1058],
-  tr: [0.6996, 0.0688],
-  bl: [0.2456, 0.6965],
-  br: [0.7185, 0.6101],
+  tl: [0.1813, 0.034],
+  tr: [0.8337, 0.0332],
+  bl: [0.1834, 0.7907],
+  br: [0.8315, 0.7912],
+};
+const TABLET: Quad = {
+  tl: [0.685, 0.1873],
+  tr: [0.9799, 0.1871],
+  bl: [0.6844, 0.9579],
+  br: [0.9781, 0.9575],
 };
 const PHONE: Quad = {
-  tl: [0.0478, 0.3457],
-  tr: [0.1737, 0.3332],
-  bl: [0.051, 0.8656],
-  br: [0.1762, 0.8402],
+  tl: [0.1178, 0.245],
+  tr: [0.2648, 0.2995],
+  bl: [0.0045, 0.8952],
+  br: [0.1527, 0.9673],
 };
 
 const FOOD = [
@@ -86,14 +92,14 @@ function project(el: HTMLElement, quad: Quad, width: number, height: number) {
   el.style.transform = `matrix3d(${m.join(',')})`;
 }
 
-function place(el: HTMLElement, quad: Quad, width: number, height: number) {
+function place(el: HTMLElement, quad: Quad, width: number, height: number, scale: number) {
   const tl = [quad.tl[0] * width, quad.tl[1] * height];
   const tr = [quad.tr[0] * width, quad.tr[1] * height];
   const bl = [quad.bl[0] * width, quad.bl[1] * height];
   const edge = Math.hypot(tr[0] - tl[0], tr[1] - tl[1]);
   el.style.width = `${edge}px`;
   el.style.height = `${Math.hypot(bl[0] - tl[0], bl[1] - tl[1])}px`;
-  el.style.fontSize = `${edge * (el.classList.contains('pos-screen-phone') ? 0.084 : 0.05)}px`;
+  el.style.fontSize = `${edge * scale}px`;
   project(el, quad, width, height);
   el.classList.add('is-fit');
 }
@@ -102,20 +108,23 @@ export function PosHeroShot() {
   const shot = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLImageElement>(null);
   const laptop = useRef<HTMLDivElement>(null);
+  const tablet = useRef<HTMLDivElement>(null);
   const phone = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const root = shot.current;
     const img = frame.current;
     const lap = laptop.current;
+    const tab = tablet.current;
     const mob = phone.current;
-    if (!root || !img || !lap || !mob) return;
+    if (!root || !img || !lap || !tab || !mob) return;
 
     const fit = () => {
       const box = img.getBoundingClientRect();
       if (box.width < 8 || box.height < 8) return;
-      place(lap, LAPTOP, box.width, box.height);
-      place(mob, PHONE, box.width, box.height);
+      place(lap, LAPTOP, box.width, box.height, 0.038);
+      place(tab, TABLET, box.width, box.height, 0.058);
+      place(mob, PHONE, box.width, box.height, 0.072);
     };
 
     fit();
@@ -132,10 +141,6 @@ export function PosHeroShot() {
     <div className="hero-shot" ref={shot} aria-hidden="true">
       <div className="pos-screen pos-screen-phone" ref={phone}>
         <div className="hphone">
-          <header>
-            <b>09:41</b>
-            <i />
-          </header>
           <strong>Meja A3</strong>
           <figure>
             <img src={FOOD[0].src} alt="" />
@@ -154,7 +159,7 @@ export function PosHeroShot() {
             <span>Meja A3</span>
           </header>
           <div className="hlap-grid">
-            {FOOD.map((item) => (
+            {FOOD.slice(0, 2).map((item) => (
               <article key={item.name}>
                 <img src={item.src} alt="" />
                 <b>{item.name}</b>
@@ -167,16 +172,33 @@ export function PosHeroShot() {
               <b>Total</b>
               <span>Rp55.000</span>
             </div>
-            <em className="hlap-send">Kirim pesanan</em>
+            <em className="hlap-send">Kirim</em>
           </footer>
+        </div>
+      </div>
+      <div className="pos-screen pos-screen-tablet" ref={tablet}>
+        <div className="htab">
+          <header>
+            <strong>Menu</strong>
+            <span>Hari ini</span>
+          </header>
+          <div className="htab-grid">
+            {FOOD.map((item) => (
+              <article key={item.name}>
+                <img src={item.src} alt="" />
+                <b>{item.name}</b>
+                <small>Rp{item.price.replace('rb', '.000')}</small>
+              </article>
+            ))}
+          </div>
         </div>
       </div>
       <img
         ref={frame}
         className="hero-shot-frame"
         src="/pos/hero-frame.png"
-        width={1720}
-        height={1024}
+        width={2800}
+        height={1514}
         alt=""
       />
     </div>

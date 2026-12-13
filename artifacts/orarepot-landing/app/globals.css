@@ -4145,9 +4145,9 @@ a.auth-submit {
   border-radius: 50%;
   background: var(--mpos-lime);
 }
-.art-stage { position: relative; overflow: hidden; }
+.art-stage { position: relative; }
 .art-stage::before { content: none; }
-.hero-shot { position: relative; width: 128%; overflow: hidden; }
+.hero-shot { position: relative; width: 100%; }
 .hero-shot-frame {
   display: block;
   width: 100%;
@@ -4166,7 +4166,6 @@ a.auth-submit {
   opacity: 0;
   background: #fff;
   color: #0c1413;
-  mask-image: none;
   pointer-events: none;
 }
 .pos-screen.is-fit { opacity: 1; }
@@ -4175,8 +4174,9 @@ a.auth-submit {
   display: flex;
   flex-direction: column;
   gap: 0.42em;
-  padding: 0.5em 0.55em 0.48em;
-  background: #f3f8f6;
+  padding: 0.55em 24% 22% 0.6em;
+  background: #f4f7f5;
+  font-size: inherit;
 }
 .hlap header, .hlap footer {
   display: flex;
@@ -4199,37 +4199,37 @@ a.auth-submit {
   min-height: 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
-  gap: 0.4em;
+  gap: 0.45em;
 }
 .hlap-grid article {
   min-width: 0;
   min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.08em;
+  display: grid;
+  grid-template-columns: 4.6em 1fr;
+  align-content: center;
+  align-items: center;
+  gap: 0.06em 0.4em;
   background: #fff;
   border-radius: 0.5em;
-  padding: 0.28em 0.28em 0.32em;
+  padding: 0.28em;
 }
 .hlap-grid img {
+  grid-row: 1 / span 2;
   display: block;
-  width: 100%;
-  flex: 1;
-  min-height: 0;
-  height: 0;
+  width: 4.6em;
+  height: 4.6em;
   object-fit: cover;
-  border-radius: 0.36em;
+  border-radius: 0.4em;
 }
 .hlap-grid b, .hlap-grid small {
-  display: block;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  line-height: 1.15;
+  align-self: end;
+  min-width: 0;
+  line-height: 1.12;
 }
-.hlap-grid b { font-size: 0.92em; }
-.hlap-grid small { color: #0f6b66; font-weight: 700; font-size: 0.84em; }
+.hlap-grid small { align-self: start; }
+.hlap-grid b { font-size: 0.95em; }
+.hlap-grid small { color: #0f6b66; font-weight: 700; font-size: 0.88em; }
+.hlap footer div { display: flex; align-items: baseline; gap: 0.4em; }
 .hlap footer b { font-size: 0.95em; }
 .hlap footer span { font-size: 1.15em; font-weight: 700; letter-spacing: -0.03em; }
 .hlap-send {
@@ -4246,9 +4246,58 @@ a.auth-submit {
   display: flex;
   flex-direction: column;
   gap: 0.28em;
-  padding: 0.55em 0.5em 0.5em;
+  padding: 22% 8% 8%;
   background: #fff;
+  font-size: inherit;
 }
+.htab {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+  padding: 0.7em 0.5em 0.55em;
+  background: #f4f7f5;
+  font-size: inherit;
+}
+.htab header { display: flex; align-items: center; justify-content: space-between; flex: none; }
+.htab header strong { font-size: 1.35em; letter-spacing: -0.04em; line-height: 1; }
+.htab header span {
+  border-radius: 999px;
+  background: #0c1413;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.72em;
+  padding: 0.3em 0.7em;
+}
+.htab-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 0.4em;
+}
+.htab-grid article {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  gap: 0.1em;
+  background: #fff;
+  border-radius: 0.45em;
+  padding: 0.28em 0.28em 0.32em;
+}
+.htab-grid img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  border-radius: 0.32em;
+}
+.htab-grid b, .htab-grid small { display: block; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.htab-grid b { font-size: 0.78em; }
+.htab-grid small { color: #0f6b66; font-weight: 700; font-size: 0.72em; }
 .hphone header { display: flex; justify-content: space-between; align-items: center; font-size: 0.7em; flex: none; }
 .hphone header i {
   width: 1.35em;
@@ -5071,7 +5120,6 @@ a.auth-submit {
   .mpos-hero h1 { max-width: none; }
   .mpos-hero .mpos-wrap { width: min(1120px, calc(100% - 40px)); }
   .mpos-hero-grid { grid-template-columns: 1fr; }
-  .hero-shot { width: 118%; }
   .art-pos-body { grid-template-columns: 1fr; }
   .dev-iphone { margin-right: auto; }
   .mpos-price-grid,
