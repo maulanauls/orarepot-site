@@ -10,6 +10,7 @@ import {
   UtensilsCrossed,
 } from 'lucide-react';
 import { BillArt, PhoneArt, ReportArt } from '@/components/product/pos-art';
+import { PosHeroShot } from '@/components/product/pos-hero-shot';
 import { PosFrame } from '@/components/product/pos-frame';
 import { KASIR_APP_URL } from '@/lib/kasir-app';
 import { ORDER_APP_URL } from '@/lib/order-app';
@@ -89,12 +90,9 @@ const FAQS = [
   },
 ];
 
-const ARTS = [BillArt, ReportArt, PhoneArt] as const;
-
 export function PosMarketingPage() {
   const [slide, setSlide] = useState(0);
   const current = SLIDES[slide];
-  const HeroArt = ARTS[slide];
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -144,8 +142,8 @@ export function PosMarketingPage() {
               </button>
             </div>
           </div>
-          <div className="art-stage" key={current.title}>
-            <HeroArt />
+          <div className="art-stage">
+            <PosHeroShot />
           </div>
         </div>
       </section>

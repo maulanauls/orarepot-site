@@ -81,15 +81,34 @@ export function BillArt() {
   );
 }
 
+function PhoneFrame() {
+  return (
+    <span className="dev-corners" aria-hidden="true">
+      {(['tl', 'tr', 'bl', 'br'] as const).map((side) => (
+        <img key={side} className={side} src={`/pos/frame-${side}.png`} alt="" />
+      ))}
+      <i className="t" />
+      <i className="b" />
+      <i className="l" />
+      <i className="r" />
+    </span>
+  );
+}
+
 export function PhoneArt() {
   return (
     <div className="dev-iphone" aria-hidden="true">
+      <PhoneFrame />
       <span className="dev-iphone-silent" />
       <span className="dev-iphone-vol" />
       <span className="dev-iphone-power" />
       <div className="dev-iphone-bezel">
         <span className="dev-island" />
         <div className="art-screen">
+        <img className="screen-cap is-tl" src="/pos/cap-w-tl.png" alt="" />
+        <img className="screen-cap is-tr" src="/pos/cap-w-tr.png" alt="" />
+        <img className="screen-cap is-bl" src="/pos/cap-k-bl.png" alt="" />
+        <img className="screen-cap is-br" src="/pos/cap-k-br.png" alt="" />
         <div className="art-status">
           <b>09:41</b>
           <svg viewBox="0 0 68 13" aria-hidden="true">
