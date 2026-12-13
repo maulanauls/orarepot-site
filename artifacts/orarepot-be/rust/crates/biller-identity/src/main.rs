@@ -182,6 +182,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/biller/auth/enter", post(enter))
         .route("/biller/auth/enter/verify", post(enter_verify))
         .route("/biller/auth/login", post(login))
+        .route("/biller/auth/forgot", post(forgot_password))
         .route("/biller/auth/google", post(google_login))
         .route("/biller/auth/google/phone", post(google_phone))
         .route("/biller/auth/logout", post(logout))
@@ -283,7 +284,7 @@ fn contact_of(body: &RegisterBody) -> Result<(Option<String>, Option<String>), A
         Some(normalize_phone(&phone_raw).ok_or_else(|| AppError::bad("nomor telepon tidak valid"))?)
     };
     if email.is_none() && phone.is_none() {
-        return Err(AppError::bad("email atau nomor WhatsApp wajib diisi"));
+        return Err(AppError::bad("nomor HP wajib diisi"));
     }
     Ok((email, phone))
 }
@@ -386,7 +387,7 @@ async fn enter(
     let email = body.email.trim().to_lowercase();
     let phone = normalize_phone(&body.phone);
     if email.is_empty() && phone.is_none() {
-        return Err(AppError::bad("email atau nomor WhatsApp wajib diisi"));
+        return Err(AppError::bad("nomor HP wajib diisi"));
     }
     if !email.is_empty() && !valid_email(&email) {
         return Err(AppError::bad("email tidak valid"));
@@ -413,7 +414,7 @@ async fn enter(
         if let Some(row) = existing {
             if let Some(hash) = row.users_credentials.as_deref() {
                 if !verify_password(&body.password, hash) {
-                    return Err(AppError::unauthorized("email atau kata sandi salah"));
+                    return Err(AppError::unauthorized("nomor HP atau kata sandi salah"));
                 }
                 sqlx::query("UPDATE mt_users SET users_updated_date = now() WHERE users_idf = $1")
                     .bind(row.users_idf)
@@ -446,7 +447,7 @@ async fn enter(
                 ));
             };
             if !verify_password(&body.password, hash) {
-                return Err(AppError::unauthorized("email atau kata sandi salah"));
+                return Err(AppError::unauthorized("nomor HP atau kata sandi salah"));
             }
             sqlx::query("UPDATE mt_users SET users_updated_date = now() WHERE users_idf = $1")
                 .bind(row.users_idf)
@@ -511,7 +512,8 @@ struct Challenge {
     code_digest: String,
     attempts: u32,
     /// `claim` attaches a first web password; `session` only proves the phone for login/register;
-    /// `google_bind` attaches a WhatsApp number after Google sign-in.
+    /// `google_bind` attaches a WhatsApp number after Google sign-in;
+    /// `reset` replaces the web password after a WhatsApp code.
     #[serde(default = "default_challenge_kind")]
     kind: String,
     /// International phone (62…) for `google_bind` challenges.
@@ -840,6 +842,25 @@ async fn enter_verify(
         .query_async(&mut redis)
         .await
         .map_err(|e| AppError::internal(e.to_string()))?;
+    if pending.kind == "reset" {
+        if pending.password_hash.is_empty() {
+            return Err(AppError::bad("sesi verifikasi tidak valid, minta kode baru"));
+        }
+        let user = sqlx::query_as::<_, UserOut>(
+            "UPDATE mt_users
+             SET users_credentials = $2,
+                 users_updated_date = now()
+             WHERE users_idf = $1 AND users_status = 1
+             RETURNING users_idf, users_fullname, users_email, user_phonenumber",
+        )
+        .bind(pending.user_id)
+        .bind(&pending.password_hash)
+        .fetch_optional(&state.pool)
+        .await?
+        .ok_or_else(|| AppError::unauthorized("user not found"))?;
+        clear_last_logout(&state, user.users_idf).await?;
+        return issue(&state, user).await;
+    }
     if pending.kind == "session" {
         let user = sqlx::query_as::<_, UserOut>(
             "SELECT users_idf, users_fullname, users_email, user_phonenumber
@@ -921,13 +942,106 @@ async fn enter_verify(
     issue(&state, user).await
 }
 
+#[derive(Deserialize)]
+struct ForgotBody {
+    phone: String,
+    password: String,
+}
+
+async fn forgot_password(
+    State(state): State<AppState>,
+    Json(body): Json<ForgotBody>,
+) -> Result<Json<Value>, AppError> {
+    let Some(local) = normalize_phone(&body.phone) else {
+        return Err(AppError::bad("nomor HP tidak valid"));
+    };
+    if body.password.len() < 8 {
+        return Err(AppError::bad("kata sandi minimal 8 karakter"));
+    }
+    let row = sqlx::query_as::<_, ClaimRow>(
+        "SELECT users_idf, users_fullname, users_email, user_phonenumber, users_credentials, users_chat_id
+         FROM mt_users
+         WHERE user_phonenumber = ANY($1) AND users_status = 1
+         ORDER BY
+           (NULLIF(BTRIM(users_chat_id), '') IS NOT NULL) DESC,
+           users_created_date ASC
+         LIMIT 1",
+    )
+    .bind(phone_variants(&local).to_vec())
+    .fetch_optional(&state.pool)
+    .await?;
+    let Some(row) = row else {
+        return Err(AppError::bad("nomor HP ini belum terdaftar"));
+    };
+    let Some(chat_id) = row.users_chat_id.clone().filter(|id| !id.trim().is_empty()) else {
+        return Err(AppError::conflict(
+            "nomor ini terdaftar tapi belum bisa diverifikasi, hubungi admin",
+        ));
+    };
+    let phone = row
+        .user_phonenumber
+        .as_deref()
+        .and_then(normalize_phone)
+        .map(|value| phone_intl(&value))
+        .ok_or_else(|| AppError::conflict("nomor HP akun tidak valid"))?;
+    let mut redis = state.redis.clone();
+    let cooling: Option<String> = redis::cmd("SET")
+        .arg(format!("biller:otp:cool:{}", row.users_idf))
+        .arg("1")
+        .arg("NX")
+        .arg("EX")
+        .arg(OTP_RESEND_SECS)
+        .query_async(&mut redis)
+        .await
+        .map_err(|e| AppError::internal(e.to_string()))?;
+    if cooling.is_none() {
+        return Err(AppError::conflict(
+            "kode baru saja dikirim, tunggu 1 menit sebelum minta lagi",
+        ));
+    }
+    let challenge = Uuid::new_v4().to_string();
+    let code = format!("{:06}", rand::thread_rng().gen_range(0..1_000_000));
+    let pending = Challenge {
+        user_id: row.users_idf,
+        email: None,
+        password_hash: hash_password(&body.password)?,
+        code_digest: otp_digest(&challenge, &code),
+        attempts: 0,
+        kind: "reset".into(),
+        phone: None,
+    };
+    let raw = serde_json::to_string(&pending).map_err(|e| AppError::internal(e.to_string()))?;
+    let _: () = redis::cmd("SET")
+        .arg(format!("biller:otp:{challenge}"))
+        .arg(raw)
+        .arg("EX")
+        .arg(OTP_TTL_SECS)
+        .query_async(&mut redis)
+        .await
+        .map_err(|e| AppError::internal(e.to_string()))?;
+    if let Err(err) = send_otp(&state, &phone, &chat_id, &code).await {
+        let _: Result<(), _> = redis::cmd("DEL")
+            .arg(format!("biller:otp:{challenge}"))
+            .arg(format!("biller:otp:cool:{}", row.users_idf))
+            .query_async(&mut redis)
+            .await;
+        return Err(err);
+    }
+    Ok(Json(json!({
+        "otp_required": true,
+        "challenge": challenge,
+        "expires_in": OTP_TTL_SECS,
+        "resend_in": OTP_RESEND_SECS,
+    })))
+}
+
 async fn login(
     State(state): State<AppState>,
     Json(body): Json<LoginBody>,
 ) -> Result<Json<Value>, AppError> {
     let identifier = identifier_of(&body.identifier, &body.email);
     if identifier.is_empty() || body.password.is_empty() {
-        return Err(AppError::unauthorized("email atau kata sandi salah"));
+        return Err(AppError::unauthorized("nomor HP atau kata sandi salah"));
     }
     let row = if identifier.contains('@') {
         sqlx::query_as::<_, AuthRow>(
@@ -956,13 +1070,13 @@ async fn login(
         None
     };
     let Some(row) = row else {
-        return Err(AppError::unauthorized("email atau kata sandi salah"));
+        return Err(AppError::unauthorized("nomor HP atau kata sandi salah"));
     };
     let Some(hash) = row.users_credentials.clone() else {
-        return Err(AppError::unauthorized("email atau kata sandi salah"));
+        return Err(AppError::unauthorized("nomor HP atau kata sandi salah"));
     };
     if !verify_password(&body.password, &hash) {
-        return Err(AppError::unauthorized("email atau kata sandi salah"));
+        return Err(AppError::unauthorized("nomor HP atau kata sandi salah"));
     }
     sqlx::query("UPDATE mt_users SET users_updated_date = now() WHERE users_idf = $1")
         .bind(row.users_idf)
