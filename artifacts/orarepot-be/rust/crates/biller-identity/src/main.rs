@@ -973,11 +973,18 @@ async fn forgot_password(
     let Some(row) = row else {
         return Err(AppError::bad("nomor HP ini belum terdaftar"));
     };
-    let Some(chat_id) = row.users_chat_id.clone().filter(|id| !id.trim().is_empty()) else {
+    // Landing reset sends the Meta template to the phone number itself.
+    // A WhatsApp chat id is only needed when Meta is unset and the bot notify is used.
+    let chat_id = row
+        .users_chat_id
+        .clone()
+        .filter(|id| !id.trim().is_empty())
+        .unwrap_or_default();
+    if chat_id.is_empty() && !state.otp.meta_ready() {
         return Err(AppError::conflict(
             "nomor ini terdaftar tapi belum bisa diverifikasi, hubungi admin",
         ));
-    };
+    }
     let phone = row
         .user_phonenumber
         .as_deref()
