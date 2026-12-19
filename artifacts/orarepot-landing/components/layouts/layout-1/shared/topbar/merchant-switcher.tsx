@@ -11,33 +11,38 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Skeleton } from '@/components/ui/skeleton';
 import { dashboardPoppins } from '@/lib/fonts/dashboard';
 import {
   activateMerchant,
   fetchAllowedMerchants,
   type AllowedMerchant,
 } from '@/lib/orarepot-api';
+import { memberRoleKey } from '@/lib/members';
 import { getMerchantId } from '@/lib/session';
 import { cn } from '@/lib/utils';
 
 function roleLabel(role: string, t: (key: string) => string) {
-  if (role === 'owner') return t('members.roleOwner');
-  if (role === 'admin') return t('members.roleAdmin');
-  return t('members.roleAgent');
+  return t(memberRoleKey(role));
 }
 
 export function MerchantSwitcher() {
   const t = useT();
   const [rows, setRows] = useState<AllowedMerchant[]>([]);
+  const [ready, setReady] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
 
   useEffect(() => {
     setActiveId(getMerchantId());
     fetchAllowedMerchants()
-      .then(setRows)
-      .catch(() => setRows([]));
+      .catch(() => [] as AllowedMerchant[])
+      .then((allowed) => {
+        setRows(allowed);
+        setReady(true);
+      });
   }, []);
 
+  if (!ready) return <Skeleton className="h-8 w-28 rounded-md" />;
   if (rows.length === 0) return null;
 
   const active = rows.find((row) => row.merchantId === activeId) ?? rows[0];

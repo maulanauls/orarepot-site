@@ -69,6 +69,7 @@ export function OtpLogsPage() {
     { id: 'waktu', desc: true },
   ]);
   const [logs, setLogs] = useState<OtpLog[]>([]);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     Promise.all([fetchOtpSends(), fetchTemplates()])
@@ -80,7 +81,8 @@ export function OtpLogsPage() {
           ),
         );
       })
-      .catch(() => setLogs([]));
+      .catch(() => setLogs([]))
+      .finally(() => setReady(true));
   }, []);
 
   const purposes = useMemo(() => {
@@ -246,6 +248,8 @@ export function OtpLogsPage() {
       <DataGrid
         table={table}
         recordCount={filteredData.length}
+        isLoading={!ready}
+        loadingMode="skeleton"
         tableLayout={{
           columnsPinnable: true,
           columnsMovable: true,

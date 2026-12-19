@@ -14,6 +14,7 @@ import {
   UserRound,
 } from 'lucide-react';
 import { useTheme } from 'next-themes';
+import { ApiSkeleton } from '@/components/dashboard/api-skeleton';
 import { DashboardShell } from '@/components/dashboard/shell';
 import { useT } from '@/components/i18n/locale-provider';
 import { Button } from '@/components/ui/button';
@@ -61,6 +62,7 @@ export function SettingsPage() {
   const [saved, setSaved] = useState('');
   const [ready, setReady] = useState(false);
   const [ipRows, setIpRows] = useState<string[]>(['']);
+  const [ipReady, setIpReady] = useState(false);
   const [ipError, setIpError] = useState('');
   const [ipSaving, setIpSaving] = useState(false);
 
@@ -81,6 +83,7 @@ export function SettingsPage() {
   useEffect(() => {
     if (tab !== 'ipAllowlist') return;
     let cancelled = false;
+    setIpReady(false);
     void fetchIpAllowlist()
       .then((ips) => {
         if (!cancelled) {
@@ -90,6 +93,9 @@ export function SettingsPage() {
       })
       .catch(() => {
         if (!cancelled) setIpRows(['']);
+      })
+      .finally(() => {
+        if (!cancelled) setIpReady(true);
       });
     return () => {
       cancelled = true;
@@ -192,7 +198,7 @@ export function SettingsPage() {
   if (!ready) {
     return (
       <DashboardShell title={t('menu.settings')} subtitle={t('settingsPage.subtitle')}>
-        <p className="text-sm text-muted-foreground">{t('common.loading')}</p>
+        <ApiSkeleton rows={6} />
       </DashboardShell>
     );
   }
@@ -324,6 +330,9 @@ export function SettingsPage() {
           ) : null}
 
           {tab === 'ipAllowlist' ? (
+            !ipReady ? (
+              <ApiSkeleton rows={3} />
+            ) : (
             <div className="max-w-xl space-y-4">
               {ipRows.every((row) => !row.trim()) ? (
                 <p className="text-sm text-muted-foreground m-0">{t('settingsPage.ipEmpty')}</p>
@@ -377,6 +386,7 @@ export function SettingsPage() {
                 </Button>
               </div>
             </div>
+            )
           ) : null}
 
           {tab === 'privacy' ? (

@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import QRCode from 'qrcode';
 import { useRouter } from 'next/navigation';
 import { Bot, CreditCard, FileText, Radio, ShieldCheck } from 'lucide-react';
+import { ApiSkeleton } from '@/components/dashboard/api-skeleton';
 import { DashboardShell } from '@/components/dashboard/shell';
 import { useLocale } from '@/components/i18n/locale-provider';
 import { Badge } from '@/components/ui/badge';
@@ -24,6 +25,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Label } from '@/components/ui/label';
 import {
   FEATURES,
@@ -76,7 +78,9 @@ export function BillingPage() {
   const router = useRouter();
   const snapLanguage = midtransLanguage(locale);
   const [account, setAccount] = useState<BillingAccount | null>(null);
+  const [walletReady, setWalletReady] = useState(false);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
+  const [invoicesReady, setInvoicesReady] = useState(false);
   const [amount, setAmount] = useState(50_000);
   const [custom, setCustom] = useState('');
   const [method, setMethod] = useState<PayMethod>('qris');
@@ -109,10 +113,12 @@ export function BillingPage() {
   useEffect(() => {
     fetchWallet()
       .then(setAccount)
-      .catch(() => setAccount(null));
+      .catch(() => setAccount(null))
+      .finally(() => setWalletReady(true));
     fetchInvoices()
       .then(setInvoices)
-      .catch(() => setInvoices([]));
+      .catch(() => setInvoices([]))
+      .finally(() => setInvoicesReady(true));
   }, []);
 
   useEffect(() => {
@@ -373,12 +379,18 @@ export function BillingPage() {
             <div className="text-end">
               <p className="text-xs text-muted-foreground m-0">{t('billing.totalLeft')}</p>
               <p className="text-xl font-semibold text-mono m-0">
-                {account ? formatIdr(left) : '—'}
+                {walletReady ? (
+                  account ? formatIdr(left) : '—'
+                ) : (
+                  <Skeleton className="ms-auto h-7 w-28" />
+                )}
               </p>
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
-            {FEATURES.map((key) => {
+            {!walletReady ? (
+              <ApiSkeleton rows={3} />
+            ) : FEATURES.map((key) => {
               const usage = account?.usage[key];
               const meta = featureMeta(key);
               const Icon = meta.icon;
@@ -417,7 +429,7 @@ export function BillingPage() {
                           units: remainingUnits(account, key),
                           unit: t(meta.unitKey),
                         })
-                      : t('common.loading')}
+                      : '—'}
                   </p>
                 </div>
               );
@@ -581,7 +593,13 @@ export function BillingPage() {
             <CardContent className="space-y-3 text-sm">
               <Row
                 label={t('billing.currentBalance')}
-                value={account ? formatIdr(left) : '—'}
+                value={
+                  walletReady ? (
+                    account ? formatIdr(left) : '—'
+                  ) : (
+                    <Skeleton className="h-4 w-24" />
+                  )
+                }
               />
               <Row label={t('billing.topupAmount')} value={formatIdr(payAmount)} />
               <Row
@@ -624,7 +642,13 @@ export function BillingPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {invoices.map((inv) => {
+                  {!invoicesReady ? (
+                    <tr>
+                      <td colSpan={4} className="px-5 py-4">
+                        <ApiSkeleton rows={4} className="h-10" />
+                      </td>
+                    </tr>
+                  ) : invoices.map((inv) => {
                     const orderId = orderIdOf(inv);
                     const reopenable = canReopenInvoice(inv);
                     const opening = openingOrder === orderId;
@@ -923,7 +947,7 @@ function VaPanel({
   );
 }
 
-function Row({ label, value }: { label: string; value: string }) {
+function Row({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-3">
       <span className="text-muted-foreground">{label}</span>

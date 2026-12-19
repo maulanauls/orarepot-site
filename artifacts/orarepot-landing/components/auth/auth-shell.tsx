@@ -96,11 +96,11 @@ export function AuthShell({ mode }: { mode: Mode }) {
                 <input required name="name" placeholder={t('auth.fullNamePh')} />
               </label>
             )}
-            <label>
+            <label className="is-caps">
               {t('auth.identifier')}
               <input required name="identifier" placeholder={t('auth.identifierPh')} />
             </label>
-            <label>
+            <label className="is-caps">
               {t('auth.password')}
               <span className="password-field">
                 <input

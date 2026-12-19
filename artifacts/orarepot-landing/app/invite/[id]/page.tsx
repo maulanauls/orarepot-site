@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import { InviteAcceptPage } from '@/components/auth/invite-accept-page';
 
 export const metadata: Metadata = {
-  title: 'Undangan tim',
+  title: 'UNDANGAN TIM',
   description: 'Terima undangan workspace Ora Repot.',
   robots: { index: false, follow: false },
 };

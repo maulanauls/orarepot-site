@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { ApiSkeleton } from '@/components/dashboard/api-skeleton';
 import { DashboardShell } from '@/components/dashboard/shell';
 import { useT } from '@/components/i18n/locale-provider';
 import { Badge } from '@/components/ui/badge';
@@ -13,6 +14,7 @@ import { connectWaba, fetchWaba, type WabaRow } from '@/lib/orarepot-api';
 export function WhatsappPage() {
   const t = useT();
   const [rows, setRows] = useState<WabaRow[]>([]);
+  const [ready, setReady] = useState(false);
   const [phoneId, setPhoneId] = useState('1241209412413230');
   const [wabaId, setWabaId] = useState('1583214010076432');
   const [saving, setSaving] = useState(false);
@@ -21,7 +23,8 @@ export function WhatsappPage() {
   function reload() {
     fetchWaba()
       .then(setRows)
-      .catch(() => setRows([]));
+      .catch(() => setRows([]))
+      .finally(() => setReady(true));
   }
 
   useEffect(() => {
@@ -54,7 +57,9 @@ export function WhatsappPage() {
             <CardTitle>Nomor terhubung</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            {rows.length === 0 ? (
+            {!ready ? (
+              <ApiSkeleton rows={2} />
+            ) : rows.length === 0 ? (
               <p className="text-sm text-muted-foreground m-0">Belum ada WABA.</p>
             ) : (
               rows.map((row) => (

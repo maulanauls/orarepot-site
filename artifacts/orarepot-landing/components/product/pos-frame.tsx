@@ -4,7 +4,7 @@ const HOME = '/ora-repot-pos';
 
 export function PosFrame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mpos">
+    <div className="mpos home-hud">
       {children}
       <footer className="mpos-footer">
         <div className="mpos-wrap mpos-footer-grid">

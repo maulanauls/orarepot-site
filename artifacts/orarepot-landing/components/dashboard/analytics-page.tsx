@@ -2,8 +2,12 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useTheme } from 'next-themes';
 import { LayoutTemplate, Percent, Send, ShieldX, Wallet } from 'lucide-react';
+import { KASIR_APP_URL } from '@/lib/kasir-app';
+import { ApiSkeleton } from '@/components/dashboard/api-skeleton';
 import { DashboardShell } from '@/components/dashboard/shell';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { OtpAreaChart } from '@/components/dashboard/otp-area-chart';
 import { useT } from '@/components/i18n/locale-provider';
 import { Button } from '@/components/ui/button';
@@ -45,10 +49,17 @@ function formatId(n: number) {
 
 export function AnalyticsPage() {
   const t = useT();
+  const [tab, setTab] = useState('otp');
   const [range, setRange] = useState('7d');
   const [sends, setSends] = useState<OtpSendRow[]>([]);
   const [templates, setTemplates] = useState<OtpTemplate[]>([]);
   const [wallet, setWallet] = useState<BillingAccount | null>(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const bisnis = new URLSearchParams(window.location.search).get('bisnis');
+    if (bisnis === 'kasir' || bisnis === 'otp') setTab(bisnis);
+  }, []);
 
   useEffect(() => {
     Promise.all([
@@ -59,6 +70,7 @@ export function AnalyticsPage() {
       setSends(rows);
       setTemplates(enrichTemplates(tpls, rows));
       setWallet(account);
+      setReady(true);
     });
   }, []);
 
@@ -85,7 +97,16 @@ export function AnalyticsPage() {
 
   return (
     <DashboardShell title={t('menu.analytics')} subtitle={t('page.analytics')}>
-      <div className="grid gap-5 lg:gap-7.5">
+      <Tabs value={tab} onValueChange={setTab} className="grid gap-5">
+        <TabsList>
+          <TabsTrigger value="otp">{t('dash.businessOtpTitle')}</TabsTrigger>
+          <TabsTrigger value="kasir">{t('dash.businessPosTitle')}</TabsTrigger>
+        </TabsList>
+        <TabsContent value="otp" className="grid gap-5 lg:gap-7.5">
+        {!ready ? (
+          <ApiSkeleton rows={6} />
+        ) : (
+        <>
         <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-5">
           <StatCard icon={Send} label={t('otp.chartTitle')} value={formatId(sent)} />
           <StatCard icon={ShieldX} label={t('otp.logFailed')} value={formatId(failed)} />
@@ -210,8 +231,43 @@ export function AnalyticsPage() {
             </CardContent>
           </Card>
         </div>
-      </div>
+        </>
+        )}
+        </TabsContent>
+        <TabsContent value="kasir">
+          <KasirDashboardFrame />
+        </TabsContent>
+      </Tabs>
     </DashboardShell>
+  );
+}
+
+function KasirDashboardFrame() {
+  const { resolvedTheme } = useTheme();
+  const [height, setHeight] = useState(960);
+  const theme = resolvedTheme === 'dark' ? 'dark' : 'light';
+  const src = `${KASIR_APP_URL}/dashboard/pos?embed=1&theme=${theme}`;
+
+  useEffect(() => {
+    const origin = new URL(KASIR_APP_URL).origin;
+    function onMessage(event: MessageEvent) {
+      if (event.origin !== origin) return;
+      const data = event.data as { type?: string; height?: number } | null;
+      if (data?.type === 'orarepot-kasir-embed' && typeof data.height === 'number') {
+        setHeight(Math.max(720, Math.ceil(data.height)));
+      }
+    }
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
+
+  return (
+    <iframe
+      title="Dashboard kasir"
+      src={src}
+      className="w-full rounded-xl border border-border bg-background"
+      style={{ height }}
+    />
   );
 }
 

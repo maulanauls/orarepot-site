@@ -1,7 +1,19 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Crown, Mail, Search, Shield, Trash2, UserRound } from 'lucide-react';
+import {
+  CookingPot,
+  Crown,
+  Mail,
+  MessageSquare,
+  Search,
+  Settings,
+  Shield,
+  Trash2,
+  UtensilsCrossed,
+  Wallet,
+} from 'lucide-react';
+import { ApiSkeleton } from '@/components/dashboard/api-skeleton';
 import { DashboardShell } from '@/components/dashboard/shell';
 import { useT, useLocale } from '@/components/i18n/locale-provider';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -27,36 +39,46 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import {
+  ASSIGNABLE_ROLES,
+  MEMBER_ROLES,
   countByRole,
   initials,
+  isAssignableRole,
+  memberRoleKey,
   type MemberRole,
   type MemberStatus,
   type TeamMember,
 } from '@/lib/members';
-import { fetchMembers, inviteMemberApi, removeMemberApi } from '@/lib/orarepot-api';
+import { fetchMembers, inviteMemberApi, removeMemberApi, updateMemberRoleApi } from '@/lib/orarepot-api';
 
 type RoleFilter = 'all' | MemberRole;
 
+const ROLE_DIFF: Record<MemberRole, string> = {
+  owner: 'members.diffOwner',
+  manager: 'members.diffManager',
+  cashier: 'members.diffCashier',
+  kitchen: 'members.diffKitchen',
+  server: 'members.diffServer',
+  admin: 'members.diffAdmin',
+  agent: 'members.diffAgent',
+};
+
+const ROLE_ICON = {
+  owner: Crown,
+  manager: Shield,
+  cashier: Wallet,
+  kitchen: CookingPot,
+  server: UtensilsCrossed,
+  admin: Settings,
+  agent: MessageSquare,
+} as const;
+
 function RoleBadge({ role, label }: { role: MemberRole; label: string }) {
-  if (role === 'owner') {
-    return (
-      <Badge variant="warning" appearance="light" size="sm" className="gap-1">
-        <Crown className="size-3" />
-        {label}
-      </Badge>
-    );
-  }
-  if (role === 'admin') {
-    return (
-      <Badge variant="info" appearance="light" size="sm" className="gap-1">
-        <Shield className="size-3" />
-        {label}
-      </Badge>
-    );
-  }
+  const Icon = ROLE_ICON[role] ?? MessageSquare;
+  const variant = role === 'owner' ? 'warning' : role === 'manager' || role === 'admin' ? 'info' : 'secondary';
   return (
-    <Badge variant="secondary" appearance="light" size="sm" className="gap-1">
-      <UserRound className="size-3" />
+    <Badge variant={variant} appearance="light" size="sm" className="gap-1">
+      <Icon className="size-3" />
       {label}
     </Badge>
   );
@@ -94,6 +116,7 @@ export function MembersPage() {
   const t = useT();
   const { locale } = useLocale();
   const [rows, setRows] = useState<TeamMember[]>([]);
+  const [ready, setReady] = useState(false);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<RoleFilter>('all');
   const [inviteOpen, setInviteOpen] = useState(false);
@@ -101,14 +124,16 @@ export function MembersPage() {
   const [inviteMsg, setInviteMsg] = useState('');
   const [inviteErr, setInviteErr] = useState('');
   const [fullName, setFullName] = useState('');
-  const [role, setRole] = useState<Exclude<MemberRole, 'owner'>>('agent');
+  const [role, setRole] = useState<Exclude<MemberRole, 'owner'>>('cashier');
   const [removingId, setRemovingId] = useState<string | null>(null);
+  const [savingRoleId, setSavingRoleId] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
 
   useEffect(() => {
     fetchMembers()
       .then(setRows)
-      .catch(() => setRows([]));
+      .catch(() => setRows([]))
+      .finally(() => setReady(true));
   }, []);
 
   const counts = countByRole(rows);
@@ -141,7 +166,7 @@ export function MembersPage() {
       setRows(await fetchMembers());
       setEmail('');
       setFullName('');
-      setRole('agent');
+      setRole('cashier');
       setInviteOpen(false);
       setInviteMsg(t('members.inviteSent'));
     } catch (err) {
@@ -169,11 +194,28 @@ export function MembersPage() {
     }
   }
 
+  async function onRole(member: TeamMember, next: string) {
+    if (!isAssignableRole(next) || next === member.role || member.role === 'owner') return;
+    setSavingRoleId(member.id);
+    setInviteErr('');
+    try {
+      await updateMemberRoleApi(member.id, next);
+      setRows(await fetchMembers());
+      setInviteMsg(t('members.roleSaved'));
+    } catch (err) {
+      setInviteErr(err instanceof Error ? err.message : t('members.roleError'));
+    } finally {
+      setSavingRoleId(null);
+    }
+  }
+
   const filters: { id: RoleFilter; label: string; count: number }[] = [
     { id: 'all', label: t('members.filterAll'), count: counts.all },
-    { id: 'owner', label: t('members.roleOwner'), count: counts.owner },
-    { id: 'admin', label: t('members.roleAdmin'), count: counts.admin },
-    { id: 'agent', label: t('members.roleAgent'), count: counts.agent },
+    ...MEMBER_ROLES.map((id) => ({
+      id,
+      label: t(memberRoleKey(id)),
+      count: counts[id],
+    })),
   ];
 
   const statusLabels = {
@@ -203,22 +245,18 @@ export function MembersPage() {
           <CardHeader className="py-4">
             <CardTitle>{t('members.diffTitle')}</CardTitle>
           </CardHeader>
-          <CardContent className="grid gap-4 md:grid-cols-3">
-            <RoleExplain
-              icon={Crown}
-              title={t('members.roleOwner')}
-              body={t('members.diffOwner')}
-            />
-            <RoleExplain
-              icon={Shield}
-              title={t('members.roleAdmin')}
-              body={t('members.diffAdmin')}
-            />
-            <RoleExplain
-              icon={UserRound}
-              title={t('members.roleAgent')}
-              body={t('members.diffAgent')}
-            />
+          <CardContent className="grid gap-4">
+            <p className="m-0 text-sm text-muted-foreground">{t('members.roleFixed')}</p>
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {MEMBER_ROLES.map((id) => (
+                <RoleExplain
+                  key={id}
+                  icon={ROLE_ICON[id]}
+                  title={t(memberRoleKey(id))}
+                  body={t(ROLE_DIFF[id])}
+                />
+              ))}
+            </div>
           </CardContent>
         </Card>
 
@@ -261,7 +299,13 @@ export function MembersPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {visible.map((row) => (
+                  {!ready ? (
+                    <tr>
+                      <td colSpan={6} className="px-5 py-4">
+                        <ApiSkeleton rows={5} className="h-12" />
+                      </td>
+                    </tr>
+                  ) : visible.map((row) => (
                     <tr key={row.id} className="border-b border-border last:border-0">
                       <td className="px-5 py-3">
                         <div className="flex items-center gap-3">
@@ -278,16 +322,26 @@ export function MembersPage() {
                       </td>
                       <td className="px-5 py-3 text-muted-foreground">{row.email}</td>
                       <td className="px-5 py-3">
-                        <RoleBadge
-                          role={row.role}
-                          label={
-                            row.role === 'owner'
-                              ? t('members.roleOwner')
-                              : row.role === 'admin'
-                                ? t('members.roleAdmin')
-                                : t('members.roleAgent')
-                          }
-                        />
+                        {row.role === 'owner' ? (
+                          <RoleBadge role={row.role} label={t(memberRoleKey(row.role))} />
+                        ) : (
+                          <Select
+                            value={row.role}
+                            onValueChange={(value) => onRole(row, value)}
+                            disabled={savingRoleId === row.id}
+                          >
+                            <SelectTrigger className="w-44">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {ASSIGNABLE_ROLES.map((id) => (
+                                <SelectItem key={id} value={id}>
+                                  {t(memberRoleKey(id))}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        )}
                       </td>
                       <td className="px-5 py-3">
                         <StatusBadge status={row.status} labels={statusLabels} />
@@ -351,16 +405,22 @@ export function MembersPage() {
               <Label>{t('members.colRole')}</Label>
               <Select
                 value={role}
-                onValueChange={(value) => setRole(value as Exclude<MemberRole, 'owner'>)}
+                onValueChange={(value) => {
+                  if (isAssignableRole(value)) setRole(value);
+                }}
               >
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="admin">{t('members.roleAdmin')}</SelectItem>
-                  <SelectItem value="agent">{t('members.roleAgent')}</SelectItem>
+                  {ASSIGNABLE_ROLES.map((id) => (
+                    <SelectItem key={id} value={id}>
+                      {t(memberRoleKey(id))}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
+              <p className="m-0 text-xs text-muted-foreground">{t('members.roleFixed')}</p>
             </div>
             {inviteErr ? (
               <p className="text-sm text-destructive m-0">{inviteErr}</p>

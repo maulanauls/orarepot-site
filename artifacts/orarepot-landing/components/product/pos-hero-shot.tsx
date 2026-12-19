@@ -147,30 +147,10 @@ export function PosHeroShot() {
               <b>+</b>
               <span>101</span>
             </div>
-            <div className="hlap-lines">
-              <p>
-                <b>Es kopi susu</b>
-                <small>1</small>
-                <em>Rp28.000</em>
-              </p>
-              <p>
-                <b>Roti bakar</b>
-                <small>1</small>
-                <em>Rp22.000</em>
-              </p>
-            </div>
             <div className="hlap-sum">
               <p>
-                <span>Total</span>
                 <b>Rp50.000</b>
               </p>
-            </div>
-            <div className="hlap-pad">
-              {['1', '2', '3', 'Qty', '4', '5', '6', '⌫'].map((key) => (
-                <i key={key} className={key === 'Qty' ? 'is-on' : key === '⌫' ? 'is-del' : undefined}>
-                  {key}
-                </i>
-              ))}
             </div>
             <em>Bayar</em>
           </aside>
@@ -189,7 +169,7 @@ export function PosHeroShot() {
               </span>
             </header>
             <div className="hlap-grid">
-              {[...FOOD, FOOD[0], FOOD[3]].map((item, index) => (
+              {[FOOD[0], FOOD[1], FOOD[2], FOOD[2], FOOD[3], FOOD[1]].map((item, index) => (
                 <article key={`${item.name}-${index}`}>
                   <img src={item.src} alt="" />
                   <b>{item.name}</b>

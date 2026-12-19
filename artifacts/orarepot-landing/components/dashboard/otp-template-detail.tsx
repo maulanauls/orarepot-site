@@ -14,6 +14,7 @@ import {
   Star,
   X,
 } from 'lucide-react';
+import { ApiSkeleton } from '@/components/dashboard/api-skeleton';
 import { DashboardShell } from '@/components/dashboard/shell';
 import { useT } from '@/components/i18n/locale-provider';
 import { Badge } from '@/components/ui/badge';
@@ -208,12 +209,8 @@ export function OtpTemplateDetailPage({ id }: { id: string }) {
 
   if (template === undefined) {
     return (
-      <DashboardShell title={t('otp.templatesTitle')} subtitle={t('common.loading')}>
-        <Card>
-          <CardContent className="py-16 text-center text-muted-foreground text-sm">
-            {t('otp.loadingTemplate')}
-          </CardContent>
-        </Card>
+      <DashboardShell title={t('otp.templatesTitle')} subtitle={t('otp.templatesSubtitle')}>
+        <ApiSkeleton rows={5} />
       </DashboardShell>
     );
   }

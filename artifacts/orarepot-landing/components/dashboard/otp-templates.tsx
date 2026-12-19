@@ -119,6 +119,7 @@ function statusBadge(t: OtpTemplate) {
 export function OtpTemplatesPage() {
   const t = useT();
   const [templates, setTemplates] = useState<OtpTemplate[]>([]);
+  const [ready, setReady] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
@@ -136,7 +137,8 @@ export function OtpTemplatesPage() {
   useEffect(() => {
     Promise.all([ensurePlatformTemplates(), fetchOtpSends()])
       .then(([list, sends]) => setTemplates(enrichTemplates(list, sends)))
-      .catch(() => setTemplates([]));
+      .catch(() => setTemplates([]))
+      .finally(() => setReady(true));
   }, []);
 
   const filteredData = useMemo(() => {
@@ -357,6 +359,8 @@ export function OtpTemplatesPage() {
           <DataGrid
             table={table}
             recordCount={filteredData.length}
+            isLoading={!ready}
+            loadingMode="skeleton"
             tableLayout={{
               columnsPinnable: true,
               columnsMovable: true,

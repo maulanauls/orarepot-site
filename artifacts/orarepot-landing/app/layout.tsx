@@ -3,32 +3,30 @@ import { ThemeProvider } from '@/components/theme-provider';
 import { LocaleProvider } from '@/components/i18n/locale-provider';
 import { SiteChrome } from '@/components/layout/site-chrome';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { displayArchivo } from '@/lib/fonts/archivo';
 import { dashboardPoppins } from '@/lib/fonts/dashboard';
-import { organizationJsonLd } from '@/lib/seo';
+import { HOME_DESCRIPTION, HOME_TITLE, organizationJsonLd } from '@/lib/seo';
 import './globals.css';
 
 export const metadata: Metadata = {
   title: {
-    default: 'ORAREPOT',
+    default: HOME_TITLE,
     template: '%s | ORAREPOT',
   },
-  description:
-    'WhatsApp OTP API dan broadcast lewat WhatsApp Business API resmi, plus AI assistant dan produk digital.',
+  description: HOME_DESCRIPTION,
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_APP_URL ?? 'https://orarepot.com',
   ),
   openGraph: {
-    title: 'ORAREPOT',
-    description:
-      'WhatsApp OTP API dan broadcast lewat WhatsApp Business API resmi, plus AI assistant dan produk digital.',
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
     type: 'website',
     images: [{ url: '/logo-orarepot-icon.png', alt: 'Ora Repot' }],
   },
   twitter: {
     card: 'summary',
-    title: 'ORAREPOT',
-    description:
-      'WhatsApp OTP API dan broadcast lewat WhatsApp Business API resmi, plus AI assistant dan produk digital.',
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
     images: ['/logo-orarepot-icon.png'],
   },
   icons: {
@@ -48,7 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="id"
-      className={`h-full w-full ${dashboardPoppins.variable}`}
+      className={`h-full w-full ${dashboardPoppins.variable} ${displayArchivo.variable}`}
       suppressHydrationWarning
     >
       <body className="antialiased m-0 min-h-full h-full w-full text-base text-foreground bg-background">

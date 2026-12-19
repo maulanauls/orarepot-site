@@ -5,15 +5,28 @@
 -- user_id is a logical FK → orarepot_identity.mt_users.id
 -- merchant_id is a logical FK → orarepot_merchant.mt_merchants.id
 --
--- Role capabilities (enforced in orarepot-members, not extra tables):
---   owner  billing + workspace + members; sees all chats; no auto-assign
---   admin  members + WABA numbers + team settings; sees all chats; no auto-assign
---   agent  customer chats only (own + unassigned); round-robin auto-assign
+-- Role capabilities are a fixed Ora Repot catalog. Merchants pick from this
+-- list; they cannot create their own roles.
+--   owner    billing, outlet, members, every report
+--   manager  menu, promos, stock, reports, members; no billing
+--   cashier  orders and payments; no menu edits or profit
+--   kitchen  order tickets; no revenue
+--   server   tables and orders; no payment close or reports
+--   admin    OTP, templates, account settings; not a floor role
+--   agent    guest chats; no cashier, menu, or billing
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 CREATE EXTENSION IF NOT EXISTS citext;
 
-CREATE TYPE member_role AS ENUM ('owner', 'admin', 'agent');
+CREATE TYPE member_role AS ENUM (
+  'owner',
+  'manager',
+  'cashier',
+  'kitchen',
+  'server',
+  'admin',
+  'agent'
+);
 CREATE TYPE member_status AS ENUM ('invited', 'active', 'suspended', 'removed');
 CREATE TYPE invite_status AS ENUM ('pending', 'accepted', 'expired', 'revoked');
 

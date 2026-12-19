@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, MessageSquare, Users } from 'lucide-react';
 import { DashboardShell } from '@/components/dashboard/shell';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useT } from '@/components/i18n/locale-provider';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -51,6 +52,7 @@ export function OtpSendPage() {
   const [balance, setBalance] = useState(0);
   const [otpLeft, setOtpLeft] = useState(0);
   const [trialLeft, setTrialLeft] = useState(0);
+  const [ready, setReady] = useState(false);
 
   const activeTemplates = useMemo(
     () => templates.filter((item) => item.status === 'ACTIVE'),
@@ -58,18 +60,22 @@ export function OtpSendPage() {
   );
 
   useEffect(() => {
-    ensurePlatformTemplates()
-      .then((list) => {
-        setTemplates(list);
-        const firstActive = list.find((item) => item.status === 'ACTIVE');
-        if (firstActive) setTemplateId(firstActive.id);
-      })
-      .catch(() => setTemplates([]));
-    fetchWalletQuota().then((quota) => {
-      setBalance(quota.remainingIdr);
-      setTrialLeft(quota.trialOtpLeft);
-      setOtpLeft(Math.floor(quota.remainingIdr / OTP_COST_PER_MESSAGE) + quota.trialOtpLeft);
-    });
+    Promise.all([
+      ensurePlatformTemplates()
+        .then((list) => {
+          setTemplates(list);
+          const firstActive = list.find((item) => item.status === 'ACTIVE');
+          if (firstActive) setTemplateId(firstActive.id);
+        })
+        .catch(() => setTemplates([])),
+      fetchWalletQuota()
+        .then((quota) => {
+          setBalance(quota.remainingIdr);
+          setTrialLeft(quota.trialOtpLeft);
+          setOtpLeft(Math.floor(quota.remainingIdr / OTP_COST_PER_MESSAGE) + quota.trialOtpLeft);
+        })
+        .catch(() => undefined),
+    ]).finally(() => setReady(true));
   }, []);
 
   const template = activeTemplates.find((item) => item.id === templateId);
@@ -181,7 +187,9 @@ export function OtpSendPage() {
                   {t('otp.sendManageTemplates')}
                 </Link>
               </div>
-              {activeTemplates.length === 0 ? (
+              {!ready ? (
+                <Skeleton className="h-9 w-full" />
+              ) : activeTemplates.length === 0 ? (
                 <p className="text-sm text-muted-foreground m-0">{t('otp.sendTemplateEmpty')}</p>
               ) : (
                 <Select value={templateId} onValueChange={setTemplateId}>
@@ -286,7 +294,9 @@ export function OtpSendPage() {
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
-            {template ? (
+            {!ready ? (
+              <Skeleton className="h-28 w-full" />
+            ) : template ? (
               <>
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant="success" appearance="light" size="sm">
@@ -312,15 +322,15 @@ export function OtpSendPage() {
               </div>
               <div className="flex justify-between gap-3">
                 <span className="text-muted-foreground">{t('otp.sendTrial')}</span>
-                <strong>{trialLeft}</strong>
+                <strong>{ready ? trialLeft : <Skeleton className="h-4 w-10" />}</strong>
               </div>
               <div className="flex justify-between gap-3">
                 <span className="text-muted-foreground">{t('billing.remaining')}</span>
-                <strong>{formatBillingIdr(balance)}</strong>
+                <strong>{ready ? formatBillingIdr(balance) : <Skeleton className="h-4 w-20" />}</strong>
               </div>
               <div className="flex justify-between gap-3">
                 <span className="text-muted-foreground">{t('billing.featOtp')}</span>
-                <strong>±{otpLeft}</strong>
+                <strong>{ready ? `±${otpLeft}` : <Skeleton className="h-4 w-12" />}</strong>
               </div>
             </div>
 

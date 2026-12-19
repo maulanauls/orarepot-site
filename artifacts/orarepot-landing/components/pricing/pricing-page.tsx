@@ -5,7 +5,7 @@ import { PricingSection } from '@/components/home/pricing-section';
 
 export function PricingPage() {
   return (
-    <main className="ora-page">
+    <main className="ora-page home-hud">
       <section className="pricing-page-hero">
         <div className="container">
           <span className="section-kicker">ORAREPOT Pricing</span>

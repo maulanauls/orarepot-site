@@ -3,8 +3,8 @@ import { MetronicAppLayout } from '@/components/layouts/metronic-app-layout';
 
 export const metadata: Metadata = {
   title: {
-    default: 'Docs',
-    template: '%s | Ora Repot Docs',
+    default: 'DOCS',
+    template: '%s | ORAREPOT DOCS',
   },
   description: 'OTP WhatsApp API — api.orarepot.com',
 };

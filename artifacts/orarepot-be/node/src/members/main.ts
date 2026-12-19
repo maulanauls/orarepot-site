@@ -14,11 +14,19 @@ import {
 import { createHash, randomBytes } from 'crypto';
 import { bootstrap, HealthModule } from '../common/nest';
 import { httpError, insertOutbox, one, q, requireUser } from '../common/db';
+import { appPublicUrl, sendMemberInviteEmail } from '../common/mailjet';
 
 function headerValue(headers: Record<string, string>, name: string) {
   return (headers[name] ?? headers[name.toLowerCase()] ?? '').trim();
 }
-import { appPublicUrl, sendMemberInviteEmail } from '../common/mailjet';
+
+const ASSIGNABLE_ROLES = new Set(['manager', 'cashier', 'kitchen', 'server', 'admin', 'agent']);
+
+function assignableRole(role: string | undefined) {
+  const value = role ?? 'cashier';
+  if (!ASSIGNABLE_ROLES.has(value)) throw httpError(400, 'role tidak tersedia di Ora Repot');
+  return value;
+}
 
 @Controller()
 class MembersController {
@@ -99,7 +107,7 @@ class MembersController {
       merchantId: string;
       email: string;
       fullName?: string;
-      role?: 'admin' | 'agent';
+      role?: string;
       teamId?: string | null;
       locale?: string;
       merchantName?: string;
@@ -107,7 +115,7 @@ class MembersController {
   ) {
     const actor = requireUser(headers);
     if (!body.merchantId || !body.email) throw httpError(400, 'merchantId and email required');
-    const role = body.role ?? 'agent';
+    const role = assignableRole(body.role);
     const member = await one<{ id: string }>(
       `INSERT INTO mt_members (merchant_id, email, full_name, role, status, team_id, invited_by)
        VALUES ($1,$2,$3,$4,'invited',$5,$6)
@@ -240,6 +248,13 @@ class MembersController {
     @Body() body: { role?: string; status?: string; teamId?: string | null },
   ) {
     requireUser(headers);
+    if (body.role != null) assignableRole(body.role);
+    const current = await one<{ role: string }>(
+      `SELECT role::text AS role FROM mt_members WHERE id = $1`,
+      [id],
+    );
+    if (!current) throw httpError(404, 'member not found');
+    if (current.role === 'owner') throw httpError(400, 'cannot change owner role');
     const row = await one(
       `UPDATE mt_members SET
          role = COALESCE($2::member_role, role),

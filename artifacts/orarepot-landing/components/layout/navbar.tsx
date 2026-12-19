@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react';
 import { LanguageSwitcher } from '@/components/i18n/language-switcher';
+import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { useLocale } from '@/components/i18n/locale-provider';
 import { getLocalizedProducts } from '@/lib/i18n/products';
 import { cn } from '@/lib/utils';
@@ -136,6 +137,7 @@ export function Navbar() {
 
           <div className="nav-actions">
             <LanguageSwitcher className="lang-switch-nav" />
+            <ThemeToggle />
             <Link href="/sign-in" className="nav-login" data-testid="link-signin">
               {t('common.signIn')}
             </Link>
@@ -157,8 +159,9 @@ export function Navbar() {
 
         {openMenu && (
           <nav className="mobile-nav" aria-label={t('nav.mobileNav')}>
-            <div className="px-1 pb-2">
+            <div className="flex items-center gap-2 px-1 pb-2">
               <LanguageSwitcher />
+              <ThemeToggle />
             </div>
             <p className="mobile-nav-label">{t('nav.products')}</p>
             {products.map((product) => (

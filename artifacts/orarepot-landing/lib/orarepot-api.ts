@@ -592,6 +592,13 @@ export async function removeMemberApi(id: string) {
   return api<{ ok: boolean }>(`/members/${id}`, { method: 'DELETE' });
 }
 
+export async function updateMemberRoleApi(id: string, role: Exclude<MemberRole, 'owner'>) {
+  return api<{ id: string; role: string }>(`/members/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ role }),
+  });
+}
+
 export async function fetchApiKeys(): Promise<OtpApiKey[]> {
   const merchantId = await resolveMerchantId();
   const rows = await api<

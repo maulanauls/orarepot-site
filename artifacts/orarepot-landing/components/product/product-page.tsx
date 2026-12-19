@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { MetaPartnerBanner } from '@/components/home/meta-partner-banner';
+import { ProductSlides } from '@/components/product/product-slides';
 import { WabaOtpSection } from '@/components/product/waba-otp-section';
 import { getProduct, type ProductSlug } from '@/content/products';
 
@@ -9,12 +10,11 @@ export function ProductPage({ slug }: { slug: ProductSlug }) {
 
   if (!product) return null;
 
-  const Icon = product.icon;
   const interest =
     product.slug === 'agentic-ai' ? 'ai' : product.slug === 'waba-messaging' ? 'waba' : 'digital';
 
   return (
-    <main className="ora-page product-page">
+    <main className="ora-page product-page home-hud">
       <section className="product-hero">
         <div className="container product-hero-grid">
           <div>
@@ -30,18 +30,7 @@ export function ProductPage({ slug }: { slug: ProductSlug }) {
               </Link>
             </div>
           </div>
-          <div className="product-hero-panel">
-            <span className="product-hero-icon">
-              <Icon size={28} />
-            </span>
-            <ul>
-              {product.highlights.map((item) => (
-                <li key={item}>
-                  <Check size={16} strokeWidth={3} /> {item}
-                </li>
-              ))}
-            </ul>
-          </div>
+          <ProductSlides slug={product.slug as ProductSlug} highlights={product.highlights} />
         </div>
       </section>
 

@@ -24,6 +24,25 @@ import { KASIR_APP_URL } from '@/lib/kasir-app';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 
+function menuForBusiness(items: MenuConfig, pathname: string): MenuConfig {
+  const business = pathname.startsWith('/dashboard/otp')
+    ? 'OTP'
+    : pathname.startsWith('/dashboard/pos')
+      ? 'Kasir'
+      : null;
+  const hidden = new Set(['OTP', 'Kasir']);
+  if (business) hidden.delete(business);
+
+  const visible: MenuConfig = [];
+  let skip = false;
+  for (const item of items) {
+    if (item.heading) skip = hidden.has(item.heading);
+    if (skip) continue;
+    visible.push(item);
+  }
+  return visible;
+}
+
 export function SidebarMenu() {
   const pathname = usePathname();
   const t = useT();
@@ -31,7 +50,7 @@ export function SidebarMenu() {
   const menu = useMemo(() => {
     if (docs) return MENU_DOCS;
     if (pathname.startsWith('/admin')) return MENU_SIDEBAR_ADMIN;
-    return MENU_SIDEBAR;
+    return menuForBusiness(MENU_SIDEBAR, pathname);
   }, [docs, pathname]);
 
   const labelFor = useCallback(

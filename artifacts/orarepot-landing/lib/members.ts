@@ -1,6 +1,47 @@
 import { nameInitials } from '@/lib/initials';
 
-export type MemberRole = 'owner' | 'admin' | 'agent';
+export const MEMBER_ROLES = [
+  'owner',
+  'manager',
+  'cashier',
+  'kitchen',
+  'server',
+  'admin',
+  'agent',
+] as const;
+
+export type MemberRole = (typeof MEMBER_ROLES)[number];
+
+export const ASSIGNABLE_ROLES = MEMBER_ROLES.filter(
+  (role): role is Exclude<MemberRole, 'owner'> => role !== 'owner',
+);
+
+export function isMemberRole(value: string): value is MemberRole {
+  return (MEMBER_ROLES as readonly string[]).includes(value);
+}
+
+export function isAssignableRole(value: string): value is Exclude<MemberRole, 'owner'> {
+  return value !== 'owner' && isMemberRole(value);
+}
+
+export function memberRoleKey(role: string) {
+  switch (role) {
+    case 'owner':
+      return 'members.roleOwner';
+    case 'manager':
+      return 'members.roleManager';
+    case 'cashier':
+      return 'members.roleCashier';
+    case 'kitchen':
+      return 'members.roleKitchen';
+    case 'server':
+      return 'members.roleServer';
+    case 'admin':
+      return 'members.roleAdmin';
+    default:
+      return 'members.roleAgent';
+  }
+}
 export type MemberStatus = 'invited' | 'active' | 'suspended' | 'removed';
 
 export type TeamMember = {
@@ -50,12 +91,14 @@ export function getMembers(): TeamMember[] {
 }
 
 export function countByRole(rows: TeamMember[]) {
-  return {
-    all: rows.length,
-    owner: rows.filter((row) => row.role === 'owner').length,
-    admin: rows.filter((row) => row.role === 'admin').length,
-    agent: rows.filter((row) => row.role === 'agent').length,
-  };
+  const counts = Object.fromEntries(MEMBER_ROLES.map((role) => [role, 0])) as Record<
+    MemberRole,
+    number
+  >;
+  for (const row of rows) {
+    if (isMemberRole(row.role)) counts[row.role] += 1;
+  }
+  return { all: rows.length, ...counts };
 }
 
 export function inviteMember(input: {

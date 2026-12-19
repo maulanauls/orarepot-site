@@ -36,6 +36,20 @@ export function inviteLocale(raw?: string | null): InviteLocale {
   return raw === 'en' ? 'en' : 'id';
 }
 
+const ROLE_NAMES: Record<string, { id: string; en: string }> = {
+  owner: { id: 'Pemilik', en: 'Owner' },
+  manager: { id: 'Manajer', en: 'Manager' },
+  cashier: { id: 'Kasir', en: 'Cashier' },
+  kitchen: { id: 'Dapur', en: 'Kitchen' },
+  server: { id: 'Pelayan', en: 'Server' },
+  admin: { id: 'Admin', en: 'Admin' },
+  agent: { id: 'Layanan pelanggan', en: 'Guest service' },
+};
+
+function roleName(role: string, locale: InviteLocale) {
+  return ROLE_NAMES[role]?.[locale] ?? role;
+}
+
 function copy(
   locale: InviteLocale,
   role: string,
@@ -46,7 +60,7 @@ function copy(
 ) {
   const signupUrl = `${appPublicUrl()}/register/diorarepot`;
   if (locale === 'en') {
-    const roleLabel = role === 'admin' ? 'Admin' : 'Agent';
+    const roleLabel = roleName(role, 'en');
     return {
       subject: `Invitation to ${merchantName} — Ora Repot`,
       text: [
@@ -82,7 +96,7 @@ function copy(
     };
   }
 
-  const roleLabel = role === 'admin' ? 'Admin' : 'Agent';
+  const roleLabel = roleName(role, 'id');
   return {
     subject: `Undangan ke ${merchantName} — Ora Repot`,
     text: [

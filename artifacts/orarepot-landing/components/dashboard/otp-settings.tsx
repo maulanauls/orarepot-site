@@ -11,6 +11,7 @@ import {
   Send,
   Webhook,
 } from 'lucide-react';
+import { ApiSkeleton } from '@/components/dashboard/api-skeleton';
 import { DashboardShell } from '@/components/dashboard/shell';
 import { useT } from '@/components/i18n/locale-provider';
 import { Badge } from '@/components/ui/badge';
@@ -77,6 +78,7 @@ export function OtpSettingsPage() {
   const [whEvents, setWhEvents] = useState<OtpWebhookEvent[]>(['otp.sent', 'otp.failed']);
   const [savedNote, setSavedNote] = useState('');
   const [keysError, setKeysError] = useState('');
+  const [ready, setReady] = useState(false);
 
   async function reload() {
     try {
@@ -106,6 +108,8 @@ export function OtpSettingsPage() {
       setRequests(await fetchApiRequestLogs());
     } catch {
       setRequests([]);
+    } finally {
+      setReady(true);
     }
   }
 
@@ -165,6 +169,9 @@ export function OtpSettingsPage() {
         </Button>
       }
     >
+      {!ready ? (
+        <ApiSkeleton rows={6} />
+      ) : (
       <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)} className="w-full">
         <TabsList variant="line" className="mb-5 w-full justify-start overflow-x-auto">
           <TabsTrigger value="summary">{t('otp.devSummary')}</TabsTrigger>
@@ -430,6 +437,7 @@ export function OtpSettingsPage() {
           </Card>
         </TabsContent>
       </Tabs>
+      )}
 
       <Dialog
         open={createOpen}

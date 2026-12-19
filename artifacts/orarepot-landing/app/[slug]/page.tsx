@@ -14,7 +14,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = getProduct(slug);
-  if (!product) return { title: 'Produk' };
+  if (!product) return { title: 'PRODUK' };
   return pageMetadata({
     title: product.seoTitle,
     description: product.seoDescription,

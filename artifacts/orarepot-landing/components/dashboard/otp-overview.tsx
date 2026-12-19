@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { toAbsoluteUrl } from '@/lib/helpers';
 import { DashboardShell } from '@/components/dashboard/shell';
+import { Skeleton } from '@/components/ui/skeleton';
 import { OtpAreaChart } from '@/components/dashboard/otp-area-chart';
 import { useT } from '@/components/i18n/locale-provider';
 import { Badge } from '@/components/ui/badge';
@@ -144,7 +145,7 @@ export function OtpOverviewPage() {
                     <m.icon className="size-7 mt-4 ms-5 text-primary" />
                     <div className="flex flex-col gap-1 pb-4 px-5">
                       <span className="text-3xl font-semibold text-mono">
-                        {loaded ? m.value : '—'}
+                        {loaded ? m.value : <Skeleton className="h-9 w-16" />}
                       </span>
                       <span className="text-sm font-normal text-muted-foreground">
                         {m.label}
@@ -247,13 +248,15 @@ export function OtpOverviewPage() {
                   </span>
                   <div className="flex items-center gap-2.5">
                     <span className="text-3xl font-semibold text-mono">
-                      {formatId(sent)}
+                      {loaded ? formatId(sent) : <Skeleton className="h-9 w-16" />}
                     </span>
                     <DeltaBadge delta={totalDelta} />
                   </div>
                 </div>
 
-                {purposes.length > 0 ? (
+                {!loaded ? (
+                  <Skeleton className="h-28 w-full" />
+                ) : purposes.length > 0 ? (
                   <>
                     <div className="flex items-center gap-1 mb-1.5">
                       {purposes.map((p) => (
@@ -342,7 +345,11 @@ export function OtpOverviewPage() {
                 </div>
               </CardHeader>
               <CardContent className="flex flex-col justify-end items-stretch grow px-3 py-1">
-                <OtpAreaChart labels={chart.labels} values={chart.delivered} />
+                {loaded ? (
+                  <OtpAreaChart labels={chart.labels} values={chart.delivered} />
+                ) : (
+                  <Skeleton className="h-[250px] w-full" />
+                )}
               </CardContent>
             </Card>
           </div>

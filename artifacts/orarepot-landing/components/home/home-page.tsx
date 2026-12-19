@@ -1,10 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState } from 'react';
 import {
   ArrowRight,
-  Check,
   ChevronDown,
   ChevronUp,
   Gamepad2,
@@ -12,31 +11,42 @@ import {
   ShieldCheck,
   Smartphone,
   Sparkles,
+  Store,
   Ticket,
   Zap,
 } from 'lucide-react';
 import { useLocale } from '@/components/i18n/locale-provider';
+import {
+  AiChatArt,
+  FlowScene,
+  HeroNeedArt,
+  type HeroNeed,
+  MsgArt,
+  ProductScene,
+  WhoScene,
+} from '@/components/home/home-art';
 import { MetaPartnerBanner } from '@/components/home/meta-partner-banner';
-import { MetaMark } from '@/components/icons/meta-mark';
-import { WhatsAppBubble } from '@/components/icons/whatsapp-bubble';
 import { getLocalizedProducts } from '@/lib/i18n/products';
 
-function kickerWithMark(text: string): ReactNode {
-  const [head, ...rest] = text.split('·');
-  const tail = rest.join('·').trim();
-  return (
-    <>
-      {head.trim()}
-      <WhatsAppBubble size={15} className="hero-wa-mark" />
-      {tail ? <span>· {tail}</span> : null}
-    </>
-  );
-}
+const NEEDS: {
+  id: HeroNeed;
+  key: 'Otp' | 'Msg' | 'Pos' | 'Digital';
+  icon: typeof ShieldCheck;
+  cta: string;
+  cta2: string;
+}[] = [
+  { id: 'otp', key: 'Otp', icon: ShieldCheck, cta: '/register/diorarepot', cta2: '/docs' },
+  { id: 'msg', key: 'Msg', icon: MessageSquareText, cta: '/demo/di/orarepot?minat=ai', cta2: '/waba-messaging' },
+  { id: 'pos', key: 'Pos', icon: Store, cta: '/ora-repot-pos', cta2: '/ora-repot-pos/harga' },
+  { id: 'digital', key: 'Digital', icon: Smartphone, cta: '/pulsa-dan-voucher-game', cta2: '/register/diorarepot' },
+];
 
 export function HomePage() {
   const { locale, t } = useLocale();
   const products = useMemo(() => getLocalizedProducts(locale), [locale]);
   const [faqActive, setFaqActive] = useState<number | null>(0);
+  const [need, setNeed] = useState<HeroNeed>('otp');
+  const active = NEEDS.find((item) => item.id === need) ?? NEEDS[0];
 
   const faqs = useMemo(
     () =>
@@ -50,85 +60,83 @@ export function HomePage() {
   );
 
   return (
-    <main className="ora-page">
+    <main className="ora-page home-hud">
       <section className="hero" id="top">
         <div className="hero-plane" />
-        <div className="hero-orbits" aria-hidden="true">
-          <span className="orbit-ring orbit-ring-a" />
-          <span className="orbit-ring orbit-ring-b" />
-          <span className="orbit-ring orbit-ring-c" />
-          <span className="orbit-chip chip-wa"><WhatsAppBubble size={22} /></span>
-          <span className="orbit-chip chip-meta"><MetaMark size={30} /></span>
-          <span className="orbit-chip chip-digi">
-            <img src="/digiflazz-mark.png" alt="" />
-          </span>
-          <span className="orbit-chip chip-phone"><Smartphone size={18} /></span>
-          <span className="orbit-chip chip-game"><Gamepad2 size={18} /></span>
-          <span className="orbit-chip chip-ticket"><Ticket size={18} /></span>
-          <span className="orbit-chip chip-zap"><Zap size={18} /></span>
-          <span className="orbit-chip chip-shield"><ShieldCheck size={18} /></span>
+        <div className="hero-aurora" aria-hidden="true">
+          <span className="aurora-a" />
+          <span className="aurora-b" />
+          <span className="aurora-c" />
         </div>
+        <div className="hero-floor" aria-hidden="true" />
         <div className="container hero-stage">
-          <div className="hero-copy-block">
-            <p className="hero-kicker">{kickerWithMark(t('home.heroKicker'))}</p>
-            <h1>
-              <span className="hero-code">
-                <span className="code-line">
-                  <span className="code-key">API</span>
-                  <span className="code-ident">{t('home.heroTitleBefore').replace(/^API\s*/, '')}</span>
-                </span>
-                <span className="code-line">
-                  <span className="code-call">
-                    <span className="code-punct">(</span><span className="code-arg">OTP</span><span className="code-punct">)</span>
-                  </span>
-                </span>
-              </span>
-              <em>
-                {t('home.heroTitleEm')}
-                <br />
-                {t('home.heroTitleEm2')}
-              </em>
+          <div className="hero-copy-block need-copy">
+            <p className="need-kicker">{t('home.heroUmbrellaKicker')}</p>
+            <h1 className="need-h1">
+              {t('home.heroUmbrella')} <em>{t('home.heroUmbrellaEm')}</em>
             </h1>
-            <p className="hero-copy">{t('home.heroCopy')}</p>
-            <div className="hero-actions">
-              <Link className="button-primary" href="/register/diorarepot">
-                <WhatsAppBubble size={16} className="hero-wa-mark-on-lime" />
-                {t('home.heroCta')} <ArrowRight size={16} />
-              </Link>
-              <Link className="button-ghost" href="/docs">
-                {t('home.heroDocs')} <ArrowRight size={16} />
-              </Link>
+            <p className="need-label" id="need-label">{t('home.needLabel')}</p>
+            <div className="need-tabs" role="tablist" aria-labelledby="need-label">
+              {NEEDS.map((item) => {
+                const Icon = item.icon;
+                const on = item.id === need;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    id={`need-tab-${item.id}`}
+                    aria-selected={on}
+                    aria-controls="need-panel"
+                    className={on ? 'need-tab on' : 'need-tab'}
+                    onClick={() => setNeed(item.id)}
+                  >
+                    <Icon size={16} />
+                    {t(`home.needTab${item.key}`)}
+                  </button>
+                );
+              })}
             </div>
-            <div className="hero-notes">
-              <div className="proof-card">
-                <span className="note-avatar note-avatar-wa">
-                  <WhatsAppBubble size={18} />
-                </span>
-                <div>
-                  <strong>{t('home.deliveredKicker')}</strong>
-                  <span>{t('home.deliveredBody')}</span>
-                </div>
-              </div>
-              <div className="proof-card">
-                <span className="note-avatar note-avatar-ok">
-                  <Check size={16} />
-                </span>
-                <div>
-                  <strong>{t('home.ppobKicker')}</strong>
-                  <span>{t('home.ppobBody')}</span>
-                </div>
-              </div>
-              <div className="proof-card">
-                <span className="note-avatar note-avatar-game">
-                  <Gamepad2 size={16} />
-                </span>
-                <div>
-                  <strong>{t('home.note3Kicker')}</strong>
-                  <span>{t('home.note3Body')}</span>
-                </div>
+            <div
+              className="need-panel"
+              id="need-panel"
+              role="tabpanel"
+              aria-labelledby={`need-tab-${active.id}`}
+              key={active.id}
+            >
+              <h2>{t(`home.need${active.key}Title`)}</h2>
+              <p className="hero-copy">{t(`home.need${active.key}Copy`)}</p>
+              <div className="hero-actions">
+                <Link className="button-primary" href={active.cta}>
+                  {t(`home.need${active.key}Cta`)} <ArrowRight size={16} />
+                </Link>
+                <Link className="button-ghost" href={active.cta2}>
+                  {t(`home.need${active.key}Cta2`)} <ArrowRight size={16} />
+                </Link>
               </div>
             </div>
           </div>
+          <HeroNeedArt need={need} />
+        </div>
+      </section>
+
+      <section className="section flow-section" id="alur">
+        <div className="container">
+          <div className="section-intro">
+            <span className="section-kicker">{t('home.flowKicker')}</span>
+            <h2 className="section-heading">{t('home.flowHeading')}</h2>
+            <p className="section-lead">{t('home.flowLead')}</p>
+          </div>
+          <ol className="flow-grid">
+            {([1, 2, 3, 4] as const).map((step) => (
+              <li key={step}>
+                <span className="flow-num">{step}</span>
+                <FlowScene step={step} />
+                <h3>{t(`home.flow${step}Title`)}</h3>
+                <p>{t(`home.flow${step}Body`)}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
@@ -144,6 +152,7 @@ export function HomePage() {
               const Icon = product.icon;
               return (
                 <article className="pillar" key={product.slug}>
+                  <ProductScene slug={product.slug} />
                   <div className="pillar-meta">
                     <span className="pillar-icon">
                       <Icon size={20} />
@@ -185,6 +194,7 @@ export function HomePage() {
             </Link>
           </div>
           <div className="ai-panel">
+            <AiChatArt />
             <div className="ai-panel-head">{t('home.aiPanelHead')}</div>
             <ol className="ai-steps">
               <li>
@@ -216,11 +226,13 @@ export function HomePage() {
           </div>
           <div className="messaging-split">
             <article className="msg-block">
+              <MsgArt kind="broadcast" />
               <ShieldCheck size={22} />
               <h3>{t('home.msgBroadcastTitle')}</h3>
               <p>{t('home.msgBroadcastBody')}</p>
             </article>
             <article className="msg-block accent">
+              <MsgArt kind="otp" />
               <ShieldCheck size={22} />
               <h3>{t('home.msgOtpTitle')}</h3>
               <p>{t('home.msgOtpBody')}</p>
@@ -260,6 +272,26 @@ export function HomePage() {
             <Link className="button-primary" href="/pulsa-dan-voucher-game">
               {t('home.digitalCta')} <ArrowRight size={16} />
             </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="section who-section" id="untuk">
+        <div className="container">
+          <div className="section-intro">
+            <span className="section-kicker">{t('home.whoKicker')}</span>
+            <h2 className="section-heading">{t('home.whoHeading')}</h2>
+            <p className="section-lead">{t('home.whoLead')}</p>
+          </div>
+          <div className="who-grid">
+            {([1, 2, 3] as const).map((item) => (
+              <article key={item}>
+                <WhoScene item={item} />
+                <span>{t(`home.who${item}Tag`)}</span>
+                <h3>{t(`home.who${item}Title`)}</h3>
+                <p>{t(`home.who${item}Body`)}</p>
+              </article>
+            ))}
           </div>
         </div>
       </section>

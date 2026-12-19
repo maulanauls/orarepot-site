@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { BillArt, ReportArt } from '@/components/product/pos-art';
 import { OrderPhoneShot } from '@/components/product/order-phone-shot';
-import { PosHeroShot } from '@/components/product/pos-hero-shot';
+import { PosHeroArt } from '@/components/product/pos-hero-art';
 import { PosFrame } from '@/components/product/pos-frame';
 import { getToken } from '@/lib/session';
 
@@ -147,9 +147,7 @@ export function PosMarketingPage() {
               </button>
             </div>
           </div>
-          <div className="art-stage">
-            <PosHeroShot />
-          </div>
+          <PosHeroArt slide={slide} />
         </div>
       </section>
 

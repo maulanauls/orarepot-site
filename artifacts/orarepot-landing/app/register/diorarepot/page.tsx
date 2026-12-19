@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import { RegisterPageClient } from '@/components/auth/register-page-client';
 
 export const metadata: Metadata = {
-  title: 'Daftar',
+  title: 'DAFTAR',
   description: 'Daftar Ora Repot dan mulai free trial dashboard.',
   robots: { index: false, follow: false },
 };
