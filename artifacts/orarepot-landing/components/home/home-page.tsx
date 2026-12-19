@@ -1,11 +1,10 @@
 'use client';
 
 import Link from 'next/link';
+import { FaqAccordion } from '@/components/ui/faq-accordion';
 import { useMemo, useState } from 'react';
 import {
   ArrowRight,
-  ChevronDown,
-  ChevronUp,
   Gamepad2,
   MessageSquareText,
   ShieldCheck,
@@ -44,7 +43,6 @@ const NEEDS: {
 export function HomePage() {
   const { locale, t } = useLocale();
   const products = useMemo(() => getLocalizedProducts(locale), [locale]);
-  const [faqActive, setFaqActive] = useState<number | null>(0);
   const [need, setNeed] = useState<HeroNeed>('otp');
   const active = NEEDS.find((item) => item.id === need) ?? NEEDS[0];
 
@@ -302,21 +300,7 @@ export function HomePage() {
             <span className="section-kicker">{t('home.faqKicker')}</span>
             <h2 className="section-heading">{t('home.faqHeading')}</h2>
           </div>
-          <div className="faq-list">
-            {faqs.map(([question, answer], i) => (
-              <div className="faq-item" key={question}>
-                <button
-                  type="button"
-                  className="faq-question"
-                  onClick={() => setFaqActive(faqActive === i ? null : i)}
-                >
-                  <span>{question}</span>
-                  {faqActive === i ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
-                </button>
-                {faqActive === i && <div className="faq-answer">{answer}</div>}
-              </div>
-            ))}
-          </div>
+          <FaqAccordion items={faqs.map(([q, a]) => ({ q, a }))} />
         </div>
       </section>
 

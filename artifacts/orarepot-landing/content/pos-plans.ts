@@ -13,14 +13,14 @@ export const POS_PLANS: PosPlan[] = [
   {
     id: 'dasar',
     name: 'Dasar',
-    priceLabel: '199.000',
+    priceLabel: '49.000',
     period: 'Per outlet / bulan',
     summary: 'Kasir untuk satu outlet yang baru pindah dari buku catatan.',
   },
   {
     id: 'pro',
     name: 'Pro',
-    priceLabel: '349.000',
+    priceLabel: '99.000',
     period: 'Per outlet / bulan',
     summary: 'Menu tamu, meja, dan stok untuk outlet yang sudah ramai.',
     popular: true,
@@ -28,7 +28,7 @@ export const POS_PLANS: PosPlan[] = [
   {
     id: 'lengkap',
     name: 'Lengkap',
-    priceLabel: '549.000',
+    priceLabel: '199.000',
     period: 'Per outlet / bulan',
     summary: 'Beberapa outlet dalam satu laporan, dengan pendampingan.',
   },

@@ -12,6 +12,7 @@ import {
 import { BillArt, ReportArt } from '@/components/product/pos-art';
 import { OrderPhoneShot } from '@/components/product/order-phone-shot';
 import { PosHeroArt } from '@/components/product/pos-hero-art';
+import { FaqAccordion } from '@/components/ui/faq-accordion';
 import { PosFrame } from '@/components/product/pos-frame';
 import { getToken } from '@/lib/session';
 
@@ -211,14 +212,7 @@ export function PosMarketingPage() {
       <section className="mpos-faq" id="faq">
         <div className="mpos-wrap mpos-faq-grid">
           <h2>FAQ</h2>
-          <div>
-            {FAQS.map((item) => (
-              <details key={item.q}>
-                <summary>{item.q}</summary>
-                <p>{item.a}</p>
-              </details>
-            ))}
-          </div>
+          <FaqAccordion items={FAQS} />
         </div>
       </section>
 

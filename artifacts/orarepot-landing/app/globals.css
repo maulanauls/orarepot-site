@@ -8565,3 +8565,190 @@ html:not(.dark) .home-hud { --m-mega: url("data:image/svg+xml,%3Csvg xmlns='http
 .home-hud.product-page > .section {
   --motif-fade: radial-gradient(ellipse 70% 95% at 18% 45%, var(--sec-bg) 40%, transparent 92%);
 }
+
+/* ============ Pricing: price figures in Chakra Petch ============ */
+.home-hud .moka-price,
+.home-hud .moka-th-price,
+.home-hud .mpos-price {
+  font-family: var(--font-price), 'Chakra Petch', var(--hud-mono);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.home-hud .moka-price { font-size: clamp(2.1rem, 3.4vw, 2.8rem); }
+.home-hud .moka-price sup {
+  font-family: var(--hud-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--hud-accent);
+  margin-right: 6px;
+  vertical-align: 1.1em;
+}
+.home-hud .moka-th-price { font-size: 0.95rem; color: var(--hud-accent); opacity: 1; }
+
+/* Sticky table header needs a solid fill or rows show through it */
+.home-hud .moka-table thead th { background: var(--hud-bg); }
+.home-hud .moka-table thead th.popular-col {
+  background: linear-gradient(color-mix(in oklab, var(--lime) 12%, transparent), color-mix(in oklab, var(--lime) 12%, transparent)), var(--hud-bg) !important;
+}
+.home-hud .moka-table tbody th { color: var(--hud-text); }
+
+/* FAQ written as details/summary (POS pricing) styled like the home FAQ */
+.home-hud details.faq-item > summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 60px;
+  padding: 16px 56px 16px 22px;
+  list-style: none;
+  cursor: pointer;
+  color: var(--hud-text);
+  font-weight: 600;
+  font-size: max(1rem, 16px);
+}
+.home-hud details.faq-item > summary::-webkit-details-marker { display: none; }
+.home-hud details.faq-item > summary::after {
+  content: '+';
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  translate: 0 -50%;
+  border: 1px solid var(--hud-line);
+  color: var(--hud-accent);
+  font-family: var(--hud-mono);
+}
+.home-hud details.faq-item[open] > summary::after { content: '−'; border-color: var(--hud-accent); }
+.home-hud details.faq-item > p { margin: 0; padding: 0 56px 20px 22px; color: var(--hud-muted); line-height: 1.65; }
+
+/* POS footer tagline was dark on dark */
+.home-hud .mpos-footer p { color: var(--hud-muted); }
+.home-hud .closing .button-ghost {
+  color: var(--hud-text);
+  border-color: var(--hud-line);
+  font-family: var(--hud-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.home-hud .closing .button-ghost:hover { border-color: var(--hud-accent); color: var(--hud-accent); }
+.home-hud .closing .hero-actions { margin: 0; flex-wrap: wrap; }
+
+/* ============ FAQ accordion: smooth open/close, uppercase titles ============ */
+.faq-list { display: grid; gap: 12px; }
+.faq-heading { margin: 0; font: inherit; }
+.home-hud .faq-question {
+  min-height: 60px;
+  padding: 16px 22px;
+  font-family: var(--hud-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.35;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.faq-chevron { flex: 0 0 auto; transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.faq-item.is-open .faq-chevron { transform: rotate(180deg); }
+.faq-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.38s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.faq-item.is-open > .faq-collapse { grid-template-rows: 1fr; }
+.faq-collapse-inner { min-height: 0; overflow: hidden; }
+.faq-collapse .faq-answer {
+  padding: 0 22px 20px;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.faq-item.is-open .faq-collapse .faq-answer { opacity: 1; transform: none; transition-delay: 0.06s; }
+.home-hud .faq-item { transition: border-color 0.3s; }
+.home-hud .faq-item.is-open { border-color: color-mix(in oklab, var(--hud-accent) 45%, transparent); }
+.home-hud .faq-question:focus-visible { outline: 2px solid var(--lime); outline-offset: -2px; }
+.mpos-faq-grid .faq-list { align-self: start; }
+@media (prefers-reduced-motion: reduce) {
+  .faq-collapse,
+  .faq-collapse .faq-answer,
+  .faq-chevron { transition: none; }
+}
+
+/* Price figures: Tilt Prism, turned to an isometric angle like layered line digits */
+.home-hud .moka-price,
+.home-hud .moka-th-price,
+.home-hud .mpos-price {
+  font-family: var(--font-price), 'Tilt Prism', var(--hud-mono);
+  font-weight: 400;
+  font-variation-settings: 'XROT' 0, 'YROT' -24;
+  letter-spacing: 0.02em;
+  color: var(--hud-accent);
+}
+.home-hud .moka-price { font-size: clamp(2.4rem, 3.8vw, 3.1rem); line-height: 1.05; }
+.home-hud .moka-th-price { font-size: 1.25rem; margin-top: 6px; }
+html:not(.dark) .home-hud .moka-price,
+html:not(.dark) .home-hud .moka-th-price { color: #0f6b66; }
+
+/* Price figures: SVG isometric line digits */
+.price-digits {
+  display: inline-block;
+  height: 1em;
+  width: auto;
+  overflow: visible;
+  vertical-align: baseline;
+  transform: skewY(-8deg);
+  transform-origin: left bottom;
+}
+.price-digits-depth { opacity: 0.28; }
+.home-hud .moka-price {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: clamp(2.3rem, 3.6vw, 2.9rem);
+  color: var(--hud-accent);
+}
+.home-hud .moka-price .price-digits { filter: drop-shadow(0 0 10px color-mix(in oklab, var(--hud-accent) 35%, transparent)); }
+.home-hud .moka-th-price {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 4px;
+  font-size: 1.15rem;
+  color: var(--hud-accent);
+}
+.home-hud .moka-th-price small { font-family: var(--hud-mono); font-size: 0.6rem; letter-spacing: 0.08em; }
+
+/* Solid isometric block digits */
+.price-digits {
+  --pd-face: currentColor;
+  --pd-side: color-mix(in oklab, currentColor 42%, #041210);
+  --pd-groove: color-mix(in oklab, currentColor 55%, #041210);
+  --pd-shine: color-mix(in oklab, currentColor 40%, #ffffff);
+  transform: skewY(-10deg);
+}
+.price-digits-side { stroke: var(--pd-side); }
+.price-digits-face { stroke: var(--pd-face); }
+.price-digits-groove { stroke: var(--pd-groove); }
+.price-digits-shine { stroke: var(--pd-shine); opacity: 0.55; }
+.home-hud .moka-price .price-digits { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.25)); }
+html:not(.dark) .price-digits { --pd-side: color-mix(in oklab, currentColor 55%, #02201d); }
+.home-hud .moka-plan-card .moka-period,
+.home-hud .moka-plan-card.popular .moka-period { color: var(--hud-muted); }
+
+/* Light mode price digits: ink face, lime extrusion, no muddy shadow */
+html:not(.dark) .home-hud .moka-price,
+html:not(.dark) .home-hud .moka-th-price { color: #0c1413; }
+html:not(.dark) .price-digits {
+  --pd-side: #b5d300;
+  --pd-groove: #c6e800;
+  --pd-shine: #ffffff;
+}
+html:not(.dark) .price-digits-shine { opacity: 0.35; }
+html:not(.dark) .home-hud .moka-price .price-digits { filter: none; }
+html:not(.dark) .home-hud .moka-price sup,
+html:not(.dark) .home-hud .moka-th-price small { color: #0f6b66; }
+/* The tilt lifts the right end; keep it clear of the plan name */
+.home-hud .moka-price { margin-top: 26px; }
+.home-hud .moka-th-price { margin-top: 10px; }

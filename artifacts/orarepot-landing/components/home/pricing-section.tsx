@@ -3,10 +3,11 @@
 import { Fragment } from 'react';
 import Link from 'next/link';
 import { Check, Minus } from 'lucide-react';
+import { PriceDigits } from '@/components/ui/price-digits';
 
-type Cell = boolean | string;
+export type Cell = boolean | string;
 
-type Plan = {
+export type PricingPlan = {
   id: string;
   name: string;
   price: string;
@@ -15,12 +16,12 @@ type Plan = {
   popular?: boolean;
 };
 
-type FeatureGroup = {
+export type PricingFeatureGroup = {
   title: string;
-  rows: { label: string; values: [Cell, Cell, Cell] }[];
+  rows: { label: string; values: Cell[] }[];
 };
 
-const plans: Plan[] = [
+const WABA_PLANS: PricingPlan[] = [
   {
     id: 'otp',
     name: 'OTP',
@@ -45,7 +46,7 @@ const plans: Plan[] = [
   },
 ];
 
-const featureGroups: FeatureGroup[] = [
+const WABA_GROUPS: PricingFeatureGroup[] = [
   {
     title: 'WhatsApp Business',
     rows: [
@@ -103,9 +104,33 @@ function CellValue({ value }: { value: Cell }) {
   return <span className="moka-text">{value}</span>;
 }
 
-export function PricingSection({ showIntro = true }: { showIntro?: boolean }) {
+type PricingSectionProps = {
+  showIntro?: boolean;
+  plans?: PricingPlan[];
+  groups?: PricingFeatureGroup[];
+  ctaHref?: string;
+  ctaLabel?: string;
+  compareTitle?: string;
+  compareLead?: string;
+  foot?: string;
+  disclaimer?: string;
+  id?: string;
+};
+
+export function PricingSection({
+  showIntro = true,
+  plans = WABA_PLANS,
+  groups = WABA_GROUPS,
+  ctaHref = '/demo/di/orarepot?minat=waba',
+  ctaLabel = 'Coba sekarang',
+  compareTitle = 'Fitur',
+  compareLead = 'Bandingkan paket messaging WABA secara detail.',
+  foot = 'Semua paket termasuk bantuan setup awal.',
+  disclaimer = '*Pengiriman mengikuti kebijakan Meta; tidak ada jaminan bebas banned 100% untuk semua kondisi.',
+  id = 'harga',
+}: PricingSectionProps) {
   return (
-    <section className="section pricing-section moka-pricing" id="harga">
+    <section className="section pricing-section moka-pricing" id={id}>
       <div className="container">
         {showIntro && (
           <div className="moka-pricing-intro">
@@ -119,8 +144,8 @@ export function PricingSection({ showIntro = true }: { showIntro?: boolean }) {
 
         <div className="moka-plan-cards">
           <div className="moka-plan-spacer" aria-hidden="true">
-            <h3>Fitur</h3>
-            <p>Bandingkan paket messaging WABA secara detail.</p>
+            <h3>{compareTitle}</h3>
+            <p>{compareLead}</p>
           </div>
           {plans.map((plan) => (
             <article key={plan.id} className={`moka-plan-card ${plan.popular ? 'popular' : ''}`}>
@@ -128,12 +153,12 @@ export function PricingSection({ showIntro = true }: { showIntro?: boolean }) {
               <h3>{plan.name}</h3>
               <div className="moka-price">
                 <sup>Rp</sup>
-                {plan.price}
+                <PriceDigits value={plan.price} />
               </div>
               <span className="moka-period">{plan.period}</span>
               <p>{plan.desc}</p>
-              <Link href="/demo/di/orarepot?minat=waba" className="moka-cta">
-                Coba sekarang
+              <Link href={ctaHref} className="moka-cta">
+                {ctaLabel}
               </Link>
             </article>
           ))}
@@ -143,23 +168,22 @@ export function PricingSection({ showIntro = true }: { showIntro?: boolean }) {
           <table className="moka-table">
             <thead>
               <tr>
-                <th scope="col">Fitur</th>
+                <th scope="col">{compareTitle}</th>
                 {plans.map((plan) => (
                   <th key={plan.id} scope="col" className={plan.popular ? 'popular-col' : undefined}>
                     <span className="moka-th-name">{plan.name}</span>
-                    <span className="moka-th-price">Rp{plan.price}</span>
-                    <Link href="/demo/di/orarepot?minat=waba" className="moka-cta compact">
-                      Coba sekarang
+                    <Link href={ctaHref} className="moka-cta compact">
+                      {ctaLabel}
                     </Link>
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {featureGroups.map((group) => (
+              {groups.map((group) => (
                 <Fragment key={group.title}>
                   <tr className="moka-group-row">
-                    <th scope="rowgroup" colSpan={4}>
+                    <th scope="rowgroup" colSpan={plans.length + 1}>
                       {group.title}
                     </th>
                   </tr>
@@ -186,10 +210,8 @@ export function PricingSection({ showIntro = true }: { showIntro?: boolean }) {
         </div>
 
         <p className="pricing-foot">
-          Semua paket termasuk bantuan setup awal.
-          <span className="pricing-disclaimer">
-            *Pengiriman mengikuti kebijakan Meta; tidak ada jaminan bebas banned 100% untuk semua kondisi.
-          </span>
+          {foot}
+          {disclaimer ? <span className="pricing-disclaimer">{disclaimer}</span> : null}
         </p>
       </div>
     </section>
